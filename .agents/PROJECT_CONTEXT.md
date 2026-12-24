@@ -31,7 +31,7 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 ---
 
 ## 2. Technology Stack
-- Python 3.13, uv, FastAPI, Pydantic, `anthropic` SDK; pytest, ruff, mypy `--strict`; Node 24 and promptfoo 0.128.0 (pinned in `package-lock.json`).
+- Python 3.13, uv, FastAPI, Pydantic, `anthropic` SDK; pytest, ruff, mypy `--strict`; Allure 2.46.2 (pinned in `scripts/allure-report.sh`, needs Java); Node 24 and promptfoo 0.128.0 (pinned in `package-lock.json`).
 
 ---
 
@@ -45,7 +45,8 @@ evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge +
                  credit (alarm) · record (real runs → docs/runs, with cost)
                  human_grades + human-grades/ (blind grading of the judge)
 tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
-.github/         ci (no model)
+.github/         ci (no model) · Allure report to GitHub Pages
+scripts/         Allure report: generation and publication
 docs/            design and plan
 ```
 

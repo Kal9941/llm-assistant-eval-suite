@@ -6,6 +6,12 @@ ALLURE_VERSION=2.46.2 # pinned; needs Java (preinstalled on the GitHub runners)
 results=reports/allure-results
 remote=${ALLURE_REMOTE:-origin}
 
+# When no test ran, an empty report must not replace the published one.
+if ! compgen -G "$results/*-result.json" >/dev/null; then
+  echo "::error title=Allure::no test results in $results"
+  exit 1
+fi
+
 # ls-remote exits 2 only when the branch does not exist: any other failure must not silently drop the trend.
 code=0
 git ls-remote --exit-code --heads "$remote" gh-pages >/dev/null || code=$?

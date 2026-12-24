@@ -36,7 +36,10 @@ jobs:
           uv run pytest --cov --cov-report=term --cov-fail-under=90
           --junitxml=reports/junit.xml --alluredir=reports/allure-results
       - name: Generate the Allure report
+        # The tests decide the color of this job, not their report.
         id: allure
+        continue-on-error: true
+        timeout-minutes: 3
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: bash scripts/allure-report.sh
       - uses: actions/upload-artifact@v4
@@ -89,12 +92,14 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - run: gh run download "$GITHUB_RUN_ID" --name allure-report --dir reports/allure-report
+      - uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: reports/allure-report
       - run: bash scripts/publish-allure.sh "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 
   conventions:

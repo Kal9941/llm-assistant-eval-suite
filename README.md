@@ -194,9 +194,9 @@ Before it starts, a paid run sends one question of one token to see that the key
 | Lint, types, tests, docs | a ruff finding, a type error, a failing test, branch coverage below 90%, a broken agent-docs structure |
 | Proof of the evaluation, no model | a scripted assistant that does not get the verdict it deserves |
 | Commit messages and changed tests (pull requests) | a commit message or pull request text that breaks the project's rules |
-| Allure report (on `main`) | publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); every pull request keeps its own report as an artifact |
+| Allure report (on `main`) | a report that cannot be published; the tests keep their own verdict |
 
-The Allure report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
+A push to `main` publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); a pull request keeps its report as an artifact for 14 days. The report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
 
 Evaluations against Claude on pull requests arrive in v0.5, once the limits exist.
 
