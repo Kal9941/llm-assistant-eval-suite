@@ -198,6 +198,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
   2. **Review by one subagent** with a fresh context and no write access: the whole diff against `main`, the README included, against the design and these rules. Findings are graded Critical, Important or Minor.
   3. **Critical and Important block:** fixed before the PR opens, each with a test that failed first when it is code, then the whole suite again. Minor ones are listed in the PR for the operator.
   4. **PR body:** What changed · How it was tested · README · Review (findings and what was done) · Pending.
+- **Between releases** (operator, 2026-12-24): no code and no planning of the next release without the operator's express OK. Approving a merge, a release or a paid run does not approve the next one.
 - **Releases:** one theme each, `ROADMAP.md` §1 table, from basic to complex; a release PR leaves nothing red. Tag `vX.Y.0` and GitHub release after the merge, with the operator's OK. A change that needs what a later release brings waits for it.
 - **Merge:** squash, with the PR title as the commit title, and the branch is deleted. Never merge a red PR, one in conflict or one with a pending review or question.
 - Message: Conventional Commits, English, **never** an AI attribution (`Co-Authored-By: Claude …`, "Generated with …", session link); single quotes inside the message.
