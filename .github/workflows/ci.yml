@@ -39,6 +39,32 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
 
+  harness:
+    name: Proof of the evaluation, no model
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: uv sync --frozen
+      - run: npm ci --no-audit --no-fund
+      - name: Scripted answers must get the verdict they deserve
+        run: uv run python -m evals.prove
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: harness-logs
+          path: |
+            logs/
+            results/
+
   conventions:
     name: Commit messages and changed tests
     if: github.event_name == 'pull_request'

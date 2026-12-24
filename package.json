@@ -1,0 +1,7 @@
+{
+  "name": "llm-assistant-eval-suite",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=24.15.0" },
+  "devDependencies": { "promptfoo": "0.128.0" }
+}

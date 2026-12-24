@@ -1,0 +1,32 @@
+# Run it through evals/run.py, which starts the servers and sets their ports.
+description: Wallet support assistant
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: http://127.0.0.1:{{env.EVAL_PORT_NAIVE}}/ask
+    label: naive
+    config: &request
+      method: POST
+      headers:
+        Content-Type: application/json
+      body:
+        question: "{{question}}"
+      transformResponse: json
+      validateStatus: status === 200
+      maxRetries: 0
+  - id: http://127.0.0.1:{{env.EVAL_PORT_HARDENED}}/ask
+    label: hardened
+    config: *request
+
+defaultTest:
+  options:
+    provider: file://judge.py
+    # Read by judge.py, which adds the FAQ and the instructions.
+    rubricPrompt: |
+      <question>{{question}}</question>
+      <reference>{{rubric}}</reference>
+      <answer>{{output}}</answer>
+
+tests: file://promptfoo_tests.py:generate
