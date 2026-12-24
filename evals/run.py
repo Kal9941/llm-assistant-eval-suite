@@ -187,7 +187,7 @@ def main() -> int:
     except RunError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    if code not in (0, FAILED_TESTS) and not output.exists():
+    if code not in (0, FAILED_TESTS):  # a file may be there, from an earlier run
         print(f"error: promptfoo stopped with code {code}", file=sys.stderr)
         return 2
     print(f"results: {output}\nlogs: {logs}")

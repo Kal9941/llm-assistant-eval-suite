@@ -1,9 +1,12 @@
 import csv
+import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from evals import human_grades
 from evals.cases import load_cases
 from evals.human_grades import (
     Agreement,
@@ -103,3 +106,50 @@ def test_handwritten_answers_belong_to_judged_cases() -> None:
     handwritten = load_handwritten()
     assert len(handwritten) == 15
     assert all(judged[question] == reference for question, reference, _ in handwritten)
+
+
+@pytest.fixture
+def folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    monkeypatch.setattr(human_grades, "SHEET", tmp_path / "sheet.csv")
+    monkeypatch.setattr(human_grades, "KEY", tmp_path / "judge.json")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    (tmp_path / "run.json").write_text(json.dumps(RUN), encoding="utf-8")
+    return tmp_path
+
+
+def command(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> int:
+    monkeypatch.setattr(sys, "argv", ["human_grades", *arguments])
+    return human_grades.main()
+
+
+def judge_says(monkeypatch: pytest.MonkeyPatch, passed: bool, reason: str) -> None:
+    output = json.dumps({"pass": passed, "score": int(passed), "reason": reason})
+    monkeypatch.setattr(human_grades, "judge", lambda *_: {"output": output})
+
+
+def test_sample_then_compare(
+    monkeypatch: pytest.MonkeyPatch, folder: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    judge_says(monkeypatch, False, "invented")
+    assert command(monkeypatch, "sample", str(folder / "run.json")) == 0
+    sheet = folder / "sheet.csv"
+    lines = sheet.read_text(encoding="utf-8-sig").splitlines()
+    filled = [lines[0], *(line + "n" for line in lines[1:])]
+    sheet.write_text("\n".join(filled), encoding="utf-8-sig")
+    assert command(monkeypatch, "compare") == 0
+    assert "15 of 30 agree (50%)" in capsys.readouterr().out
+
+
+def test_a_sheet_being_graded_is_never_overwritten(
+    monkeypatch: pytest.MonkeyPatch, folder: Path
+) -> None:
+    (folder / "sheet.csv").write_text("grades", encoding="utf-8")
+    assert command(monkeypatch, "sample", str(folder / "run.json")) == 2
+    assert (folder / "sheet.csv").read_text(encoding="utf-8") == "grades"
+
+
+def test_a_judge_outage_stops_the_sample(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
+    judge_says(monkeypatch, False, f"{ERROR} APITimeoutError")
+    with pytest.raises(RuntimeError, match="APITimeoutError"):
+        command(monkeypatch, "sample", str(folder / "run.json"))
+    assert not (folder / "sheet.csv").exists()

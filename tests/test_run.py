@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from evals import run
 from evals.run import RunError, Server, serving
 
 
@@ -90,3 +91,54 @@ def test_an_idle_connection_stays_open(tmp_path: Path) -> None:
         assert client.getresponse().status == 200
         assert client.sock is connection
         client.close()
+
+
+def fake_promptfoo(monkeypatch: pytest.MonkeyPatch, code: int, *, writes: bool) -> None:
+    def command(suite: str, labels: object, repeat: int, output: Path) -> list[str]:
+        script = f"open({str(output)!r}, 'w').write('{{}}');" if writes else ""
+        return [sys.executable, "-c", f"{script}raise SystemExit({code})"]
+
+    monkeypatch.setattr(run, "_promptfoo", command)
+
+
+def run_main(monkeypatch: pytest.MonkeyPatch, output: Path, port: int) -> int:
+    arguments = ["run", "--suite", "smoke", "--target", "oracle", "--output", str(output)]
+    monkeypatch.setattr(sys, "argv", [*arguments, "--first-port", str(port)])
+    return run.main()
+
+
+@pytest.mark.parametrize(
+    ("code", "writes", "expected"),
+    [(0, True, 0), (100, True, 0), (1, False, 2)],
+    ids=["all-passed", "answers-failed", "promptfoo-broke"],
+)
+def test_exit_code_says_if_the_run_happened(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: int, writes: bool, expected: int
+) -> None:
+    fake_promptfoo(monkeypatch, code, writes=writes)
+    port = free_port()
+    assert run_main(monkeypatch, tmp_path / "r.json", port) == expected
+    assert not is_open(port)
+
+
+def test_an_old_result_is_not_taken_for_a_new_one(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    old = tmp_path / "r.json"
+    old.write_text("{}", encoding="utf-8")
+    fake_promptfoo(monkeypatch, 1, writes=False)
+    assert run_main(monkeypatch, old, free_port()) == 2
+
+
+def test_missing_promptfoo_says_how_to_install_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("shutil.which", lambda _: None)
+    assert run_main(monkeypatch, tmp_path / "r.json", free_port()) == 2
+    assert "npm ci" in capsys.readouterr().err
+
+
+def test_the_assistant_gets_one_server_per_prompt(tmp_path: Path) -> None:
+    servers = run._servers("assistant", {"naive": 1, "hardened": 2}, tmp_path)
+    assert [s.environment["ASSISTANT_PROMPT_VERSION"] for s in servers] == ["naive", "hardened"]
+    assert len({s.environment["ASSISTANT_LOG"] for s in servers}) == 2

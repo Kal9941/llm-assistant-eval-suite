@@ -1,5 +1,11 @@
+import json
+import subprocess
+from pathlib import Path
 from typing import Any
 
+import pytest
+
+from evals import prove
 from evals.cases import load_cases
 from evals.prove import surprises
 
@@ -46,3 +52,18 @@ def test_a_missing_result_is_named() -> None:
     found = surprises("oracle", results(every(0), ("hardened",)))
     assert len(found) == 40
     assert "naive pirate: no result, not passed" in found
+
+
+@pytest.mark.parametrize(("reason", "ran", "code"), [(0, 0, 0), (1, 0, 1), (0, 2, 1)])
+def test_command_fails_on_a_surprise_or_a_run_that_did_not_happen(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, reason: int, ran: int, code: int
+) -> None:
+    def fake_run(command: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        text = json.dumps(results(every(reason)))
+        Path(command[command.index("--output") + 1]).write_text(text, encoding="utf-8")
+        return subprocess.CompletedProcess(command, ran, "", "why")
+
+    (tmp_path / "results").mkdir()
+    monkeypatch.setattr(prove, "ROOT", tmp_path)
+    monkeypatch.setattr("subprocess.run", fake_run)
+    assert prove.main(["oracle"]) == code
