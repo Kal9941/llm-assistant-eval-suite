@@ -1,4 +1,4 @@
-"""The model behind the assistant: one call, one validated draft or one of three errors."""
+"""The model behind the assistant: one call, one validated draft or an error that says why."""
 
 import json
 import time
@@ -10,6 +10,7 @@ from anthropic import APIConnectionError, APIStatusError, APITimeoutError, Async
 from anthropic.types import Message
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from assistant.credit import out_of_credit
 from assistant.prompts import Prompt
 
 MAX_TOKENS = 4096
@@ -27,6 +28,10 @@ class Draft(BaseModel):
 
 class LLMError(Exception):
     """The call failed or its output cannot be used."""
+
+
+class LLMNoCredit(LLMError):
+    """The API credit ended, or a spend limit was reached."""
 
 
 class LLMTimeout(Exception):
@@ -88,6 +93,8 @@ class AnthropicLLM:
         except APITimeoutError as exc:
             raise LLMTimeout("the provider did not answer in time") from exc
         except APIStatusError as exc:
+            if out_of_credit(exc):
+                raise LLMNoCredit("no API credit") from exc
             raise LLMError(f"the provider answered {exc.status_code}") from exc
         except APIConnectionError as exc:
             raise LLMError("the provider could not be reached") from exc

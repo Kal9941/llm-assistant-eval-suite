@@ -15,6 +15,7 @@ from anthropic.types import Message
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from assistant.corpus import load_corpus
+from assistant.credit import NO_CREDIT, out_of_credit
 
 MODEL = "claude-sonnet-5-6"
 ERROR = "JUDGE_ERROR:"
@@ -52,7 +53,8 @@ def judge(client: Anthropic, texts: dict[str, Any]) -> dict[str, Any]:
             },
         )
     except APIError as exc:
-        return _verdict(False, f"{ERROR} {type(exc).__name__}")
+        cause = NO_CREDIT if out_of_credit(exc) else type(exc).__name__
+        return _verdict(False, f"{ERROR} {cause}")
     _log(response)
     return {**_read(response), "tokenUsage": _usage(response)}
 

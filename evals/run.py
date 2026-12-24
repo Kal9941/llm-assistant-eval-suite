@@ -6,6 +6,7 @@ The exit code says whether the run happened, not whether the answers were good: 
 """
 
 import argparse
+import json
 import os
 import shutil
 import socket
@@ -20,7 +21,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from evals.credit import ENDED, alarm, exhausted, require_credit
 from evals.harness_server import MODES
+from evals.record import cost
 
 ROOT = Path(__file__).parent.parent
 PROMPTFOO = ROOT / "node_modules" / "promptfoo" / "dist" / "src" / "entrypoint.js"
@@ -181,6 +184,13 @@ def _promptfoo(suite: str, labels: Sequence[str], repeat: int, output: Path) -> 
     return command
 
 
+def _cost_line(logs: Path) -> str:
+    try:
+        return f"cost at list price: US$ {sum(m['usd'] for m in cost(logs).values()):.4f}"
+    except ValueError as exc:
+        return f"cost unknown: {exc}"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run the evaluation")
     parser.add_argument("--suite", choices=["full", "smoke"], default="full")
@@ -196,6 +206,9 @@ def main() -> int:
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
+        if args.target == "assistant" and (problem := require_credit()):
+            print(alarm(problem), file=sys.stderr)
+            return 2
         command = _promptfoo(args.suite, labels, args.repeat, output)
         with serving(_servers(args.target, ports, logs), logs):
             environment = promptfoo_environment(
@@ -209,6 +222,10 @@ def main() -> int:
         print(f"error: promptfoo stopped with code {code}", file=sys.stderr)
         return 2
     print(f"results: {output}\nlogs: {logs}")
+    print(_cost_line(logs))
+    if lost := exhausted(json.loads(output.read_text(encoding="utf-8"))):
+        print(alarm(f"{ENDED} ({lost} answers lost)"), file=sys.stderr)
+        return 2
     return 0
 
 

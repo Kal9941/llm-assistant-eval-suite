@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Literal, get_args
 
 from evals.cases import Category, load_cases
+from evals.credit import exhausted
 from evals.judge import ERROR as JUDGE_ERROR
 from evals.run import LABELS
 
@@ -56,6 +57,8 @@ def _problems(
     rows: list[dict[str, Any]], limits: dict[str, Any], suite: Suite, repeat: int
 ) -> list[str]:
     problems = []
+    if lost := exhausted({"results": {"results": rows}}):
+        problems.append(f"the API credit ran out: {lost} answers lost")
     if errors := sum(r["failureReason"] == _ERROR for r in rows):
         problems.append(f"{errors} answers with an error")
     if unjudged := sum(_unjudged(r) for r in rows):

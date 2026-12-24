@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from assistant.api import create_app
 from assistant.corpus import Section
-from assistant.llm import Draft, LLMError, LLMTimeout
+from assistant.llm import Draft, LLMError, LLMNoCredit, LLMTimeout
 from assistant.retriever import Retriever
 from assistant.service import Assistant
 from tests.fakes import FakeLLM, draft
@@ -58,6 +58,7 @@ def test_longest_question_is_accepted(corpus: list[Section]) -> None:
     [
         (LLMTimeout("secret detail"), 504, "llm_timeout"),
         (LLMError("secret detail"), 502, "llm_error"),
+        (LLMNoCredit("secret detail"), 502, "no_credit"),
         (draft("secret detail", "made-up#id"), 502, "invalid_answer"),
     ],
 )

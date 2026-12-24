@@ -171,3 +171,12 @@ def test_wrong_smoke_limits_never_approve(smoke_limits: dict[str, Any]) -> None:
 
 def test_a_broken_answer_contract_is_a_failure_and_not_an_outage() -> None:
     assert evaluate(load("rule-breaker"), LIMITS, "full", repeat=1).status == "fail"
+
+
+def test_lack_of_credit_is_named() -> None:
+    data = load("broken")
+    for row in data["results"]["results"]:
+        row["error"] = 'HTTP call failed with status 502: {"code":"no_credit"}'
+    verdict = evaluate(data, LIMITS, "full", repeat=1)
+    assert verdict.status == "inconclusive"
+    assert verdict.reasons[0] == "the API credit ran out: 80 answers lost"

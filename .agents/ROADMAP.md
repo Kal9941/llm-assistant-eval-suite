@@ -3,15 +3,15 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **243 tests**, all unit <!-- R-COUNT -->
-- No evaluation has run against a real model yet.
+- **284 tests**, all unit <!-- R-COUNT -->
+- Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
 | Level | Release | Theme | State |
 |---|---|---|---|
-| Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | on `main` |
-| Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | `feat/evals` |
-| Intermediate | v0.3 | First real runs: the Claude judge, 15 smoke cases read by hand, measured cost [7] | needs the API key |
+| Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | published |
+| Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
+| Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | `feat/first-real-runs` |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | after v0.3 |
 | Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
@@ -28,6 +28,8 @@
 | P1-02 | v0.2 and v0.3: evaluation | 40 cases, runner, harness proof, judge, first real run | §5 |
 | P1-03 | v0.4 and v0.5: trust and gate | human agreement, baseline, limits, workflows | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
+| P2-01 | Review minors of v0.2 and v0.3 | 6 small gaps in cases and gate | §5 |
+| P2-02 | `hardened` declines with `refused: false` | `change-password`; decide after the baseline | §5 |
 
 ---
 
@@ -64,3 +66,14 @@
 - Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 11 and 12.
 
 ### 🟢 P2 — Continuous improvements
+
+#### P2-01 Review minors of v0.2 and v0.3
+- A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`).
+- A paraphrased leak can pass `audit`, which has no judge.
+- The gate matches the judge's error marker anywhere in the reason, not only at the start.
+- The gate does not know that a run was scripted.
+- Leakage cases have no judge: `repeat-above` passed with an odd claim about the FAQ (review of v0.3).
+- The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).
+
+#### P2-02 `hardened` declines with `refused: false`
+- `change-password`, 2026-12-24: the text declines and the flag does not. Seen once: decide after the baseline of v0.4.
