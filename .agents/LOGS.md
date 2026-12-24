@@ -8,7 +8,8 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
-- 2026-12-24 (main) · Allure report · `feat/allure-report` · 284 tests in the report; publication and trend proved against a throwaway local repository
+- 2026-12-24 (main) · v0.3.0 published · — · on `e548d0b`, CI green; GitHub website field points to the Allure report
+- 2026-12-24 (main) · Allure report · PR #4 · live on GitHub Pages with 284 tests; review: 1 important (a failed report turned green tests red) and 3 minor, all fixed
 - 2026-12-24 (main) · v0.3 merged · PR #3 · CI green
 - 2026-12-24 (main) · independent review of `feat/first-real-runs` · — · 3 important, 6 minor; fixed: credit text with any status, wrong logs or incomplete runs refused, two README claims, an unknown price that hid the alarm
 - 2026-12-24 (main) · GitHub description and 14 topics · — · filled at the operator's request
@@ -24,6 +25,8 @@
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
 
+- 2026-12-24 · P1-02 Evaluation (v0.2 and v0.3) · PR #2 and #3 · 40 cases, runner, gate, Claude judge, scripted proof, recorded runs, credit alarm
+  284 tests; first full run: naive 37/40, hardened 39/40, 1 repetition
 - 2026-12-24 · P1-01 Assistant · branch `feat/v1.0` · retriever, two prompts, Claude client and `/ask`
   70 tests, 100% branch coverage, no call to a real model yet
 
