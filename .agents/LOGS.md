@@ -14,5 +14,8 @@
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
 
+- 2026-12-24 · P1-01 Assistant · branch `feat/v1.0` · retriever, two prompts, Claude client and `/ask`
+  70 tests, 100% branch coverage, no call to a real model yet
+
 ## 3. Historical notes
 > Free form: project creation, migrations, history from before this log (no date required).

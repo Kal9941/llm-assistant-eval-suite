@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **11 tests**, all unit <!-- R-COUNT -->
+- **70 tests**, all unit <!-- R-COUNT -->
 - Version 1.0 in progress on `feat/v1.0`. No evaluation has run against a real model yet.
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
@@ -14,7 +14,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-01 | Assistant | retriever, prompts, Claude client, `/ask` | §5 |
 | P1-02 | Evaluation | 40 cases, runner, harness proof, judge | §5 |
 | P1-03 | Trust and gate | gate, human agreement, baseline, limits, workflows | §5 |
 | P1-04 | Red team and release | findings as cases, README, v1.0.0 | §5 |
@@ -43,9 +42,6 @@
 ### 🔴 P0 — Infrastructure and stability
 
 ### 🟡 P1 — Pending rules and features
-
-#### P1-01 Assistant
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 2 to 4.
 
 #### P1-02 Evaluation
 - Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 5 to 7.
