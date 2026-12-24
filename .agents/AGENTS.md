@@ -231,7 +231,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 - (no heuristics recorded yet)
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`
-- pytest: terminal output, and JUnit XML in CI. Evaluations: promptfoo JSON in `results/` (git-ignored), one line per model call in `logs/`.
+- pytest: terminal output, JUnit XML and an Allure report in CI (published from `main` on GitHub Pages; it must never receive a run that uses the API key). Evaluations: promptfoo JSON in `results/` (git-ignored), one line per model call in `logs/`.
 
 ---
 

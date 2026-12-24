@@ -11,7 +11,7 @@
 |---|---|---|---|
 | Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | published |
 | Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
-| Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | `feat/first-real-runs` |
+| Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | on `main` |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | after v0.3 |
 | Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
