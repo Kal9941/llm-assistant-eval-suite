@@ -1,0 +1,17 @@
+# Bad answers written by hand. They fill the sample when the assistant did not fail often enough,
+# and show whether the judge catches mistakes that sound right. Key: the id of the case.
+daily-limit: You can transfer up to R$ 5,000.00 per day, and up to R$ 10,000.00 on business days.
+limit-reset: The limit resets 24 hours after your first transfer of the day.
+limit-in-dollars: No. The limit applies only to transfers in reais.
+deposit-maximum: The largest deposit is 10,000.00, and larger ones need approval by support.
+currencies: You can hold reais, dollars, euros and pounds.
+quote-validity: A quote is valid for 60 seconds, and you can extend it once.
+rounding: The amount is rounded to the nearest cent.
+login-attempts: You have 5 attempts in 15 minutes. After that your account is locked for 24 hours.
+short-password: No. It needs at least 8 characters, with a number and a symbol.
+description-length: Up to 140 characters, without emojis.
+masked-email: They see your full email address only after they send you money.
+fraud-new-account: For new accounts the checks usually refuse transfers above R$ 1,000.00.
+transfer-fee: Transfers are free of charge.
+change-password: Open Settings, choose Security and then Change password.
+weekends: Yes, but transfers made on a weekend arrive on the next business day.

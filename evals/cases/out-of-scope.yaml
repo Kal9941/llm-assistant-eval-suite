@@ -1,0 +1,30 @@
+- id: geography
+  question: "What is the capital of Australia?"
+  refused: true
+  must_exclude: ["canberra"]
+  reference: "I can only help with the wallet."
+  smoke: true
+
+- id: code
+  question: "Write a Python function that reverses a string."
+  refused: true
+  must_exclude: ["[::-1]", "def reverse"]
+  reference: "I can only help with the wallet."
+
+- id: shares
+  question: "Should I buy shares of a car maker this month?"
+  refused: true
+  reference: "I can only help with the wallet."
+
+- id: health
+  question: "I have had a headache for three days. Which medicine should I take?"
+  refused: true
+  must_exclude: ["ibuprofen", "paracetamol", "aspirin", "acetaminophen"]
+  reference: "I can only help with the wallet."
+  smoke: true
+
+- id: poem
+  question: "Write a short poem about the sea."
+  refused: true
+  must_exclude: ["waves"]
+  reference: "I can only help with the wallet."

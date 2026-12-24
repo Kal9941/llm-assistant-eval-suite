@@ -193,6 +193,12 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 - **Branches:** the main branch is `main` and changes only through a pull request. A large feature (several items or sessions) gets one feature branch that collects the work; everything else is a short branch and its PR at once. Names: `<type>/<short-name>`.
 - **Merge policy:** `auto-on-green` (operator, 2026-12-24): the agent merges when CI is green; a PR with no CI check waits for the operator. The push and the opening of a PR still need the operator's OK each time.
   - Values: `auto-on-green` (the agent merges when CI is green; a PR with no CI check waits for the operator) · `manual` (the operator always merges) · the operator's own rule, in one sentence. Asked once, by `init-project-context`.
+- **Before a pull request** (operator, 2026-12-24), on top of the skill's own checks, in this order:
+  1. **README checked against the code**, under `[R-README]` (§7): every count, command, path, link and roadmap line is verified by running or opening it, and what the PR changes is updated in the same PR. A result of a model appears only with its recorded run: date, models, repetitions, cost.
+  2. **Review by one subagent** with a fresh context and no write access: the whole diff against `main`, the README included, against the design and these rules. Findings are graded Critical, Important or Minor.
+  3. **Critical and Important block:** fixed before the PR opens, each with a test that failed first when it is code, then the whole suite again. Minor ones are listed in the PR for the operator.
+  4. **PR body:** What changed · How it was tested · README · Review (findings and what was done) · Pending.
+- **Releases:** one theme each, `ROADMAP.md` §1 table, from basic to complex; a release PR leaves nothing red. Tag `vX.Y.0` and GitHub release after the merge, with the operator's OK. A change that needs what a later release brings waits for it.
 - **Merge:** squash, with the PR title as the commit title, and the branch is deleted. Never merge a red PR, one in conflict or one with a pending review or question.
 - Message: Conventional Commits, English, **never** an AI attribution (`Co-Authored-By: Claude …`, "Generated with …", session link); single quotes inside the message.
 - Blocking checks: `node .agents/lint-agents.js` green; `bash .agents/check-private.sh` prints `OK`; `[R-GATES]` green.

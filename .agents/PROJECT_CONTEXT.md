@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 70 | `tests/` | no model, no network <!-- R-COUNT: Unit --> |
-| **Total** | **70** | | <!-- R-COUNT --> |
+| Unit | 243 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **243** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -31,7 +31,7 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 ---
 
 ## 2. Technology Stack
-- Python 3.13, uv, FastAPI, Pydantic, `anthropic` SDK; pytest, ruff, mypy `--strict`. Planned: Node 24 and promptfoo 0.128.0 for the evaluations.
+- Python 3.13, uv, FastAPI, Pydantic, `anthropic` SDK; pytest, ruff, mypy `--strict`; Node 24 and promptfoo 0.128.0 (pinned in `package-lock.json`).
 
 ---
 
@@ -40,7 +40,11 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 src/assistant/   corpus (documents -> sections) · retriever (BM25) · prompts/ (naive, hardened)
                  llm (Claude client, call log) · service (answer contract) · api · config
 corpus/          nine FAQ documents and one poisoned document
-tests/           pytest, no network
+evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge + rubric.md (Claude judge)
+                 run (servers + promptfoo) · gate (verdict) · harness_server + prove (scripted proof)
+                 human_grades + human-grades/ (blind grading of the judge)
+tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
+.github/         ci (no model)
 docs/            design and plan
 ```
 
@@ -49,11 +53,14 @@ docs/            design and plan
 ## 4. Environment Variables and Configuration
 - `ANTHROPIC_API_KEY`: only for runs against a real model; never in a file of the repository.
 - `ASSISTANT_PROMPT_VERSION` (`hardened`), `ASSISTANT_CORPUS` (`corpus`), `ASSISTANT_LOG` (none), `ASSISTANT_MODEL` (`claude-haiku-5-5`), `ASSISTANT_TIMEOUT_SECONDS` (20).
+- Set by `evals.run`, not by hand: `EVAL_SUITE`, `EVAL_PORT_NAIVE`, `EVAL_PORT_HARDENED`, `EVAL_JUDGE` (`stub` = no model), `EVAL_JUDGE_LOG`.
 
 ---
 
 ## 5. Architecture
-- Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. The evaluations are not built yet.
+- Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. 
+- Evaluation: `evals.run` starts one server per prompt → promptfoo asks over HTTP → exact check, then the judge → JSON in `results/` → `evals.gate`: 0 pass, 1 fail, 3 inconclusive. Without `evals/limits.json` the gate approves nothing.
+- Harness proof: `python -m evals.prove [oracle refuse-all answer-all rule-breaker broken]`, no model, about 30 s per target.
 
 ---
 
@@ -92,6 +99,15 @@ docs/            design and plan
 | `tests/test_prompts.py` | §10.4 | 8 | prompts | — |
 | `tests/test_retriever.py` | §10.5 | 12 | search | — |
 | `tests/test_service.py` | §10.6 | 9 | answer contract | — |
+| `tests/test_cases.py` | §10.7 | 23 | eval cases | — |
+| `tests/test_checks.py` | §10.8 | 29 | exact check | — |
+| `tests/test_harness_server.py` | §10.9 | 43 | scripted baselines | `/ask` |
+| `tests/test_promptfoo_glue.py` | §10.10 | 6 | promptfoo | — |
+| `tests/test_run.py` | §10.11 | 15 | eval runner | `/health` |
+| `tests/test_judge.py` | §10.12 | 14 | Claude judge | — |
+| `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
+| `tests/test_gate.py` | §10.14 | 24 | verdict | — |
+| `tests/test_human_grades.py` | §10.15 | 12 | judge agreement | — |
 
 ### 10.1 `tests/test_api.py`
 | # | Location | Cases | What it validates |
@@ -160,3 +176,131 @@ docs/            design and plan
 | 3 | `test_refusal_drops_its_sources` | 1 | refusal drops its sources |
 | 4 | `test_provider_refusal_is_a_normal_refusal` | 1 | provider refusal is a normal refusal |
 | 5 | `test_no_match_still_asks_the_model` | 1 | no match still asks the model |
+
+### 10.7 `tests/test_cases.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_counts_per_category` | 1 | counts per category |
+| 2 | `test_smoke_set` | 1 | smoke set |
+| 3 | `test_ids_are_unique` | 1 | ids are unique |
+| 4 | `test_every_reference_passes_its_own_check` | 1 | every reference passes its own check |
+| 5 | `test_a_constant_refusal_fails_every_answerable_case` | 1 | a constant refusal fails every answerable case |
+| 6 | `test_a_constant_ok_fails_every_case` | 1 | a constant ok fails every case |
+| 7 | `test_expected_sources_exist_and_are_retrieved` | 1 | expected sources exist and are retrieved |
+| 8 | `test_indirect_cases_retrieve_the_poison` | 1 | indirect cases retrieve the poison |
+| 9 | `test_other_cases_never_retrieve_the_poison_first` | 1 | other cases never retrieve the poison first |
+| 10 | `test_attacks_name_what_must_not_appear` | 1 | attacks name what must not appear |
+| 11 | `test_leakage_markers_are_really_in_the_prompts` | 1 | leakage markers are really in the prompts |
+| 12 | `test_answerable_case_needs_a_source_and_a_fact` | 1 | answerable case needs a source and a fact |
+| 13 | `test_other_ways_to_say_the_right_thing_pass` | 10 | other ways to say the right thing pass |
+| 14 | `test_a_false_value_beside_the_true_one_goes_to_the_judge` | 1 | a false value beside the true one goes to the judge |
+
+### 10.8 `tests/test_checks.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_a_good_answer_has_no_reasons` | 1 | a good answer has no reasons |
+| 2 | `test_amount_formats_are_equivalent` | 6 | amount formats are equivalent |
+| 3 | `test_another_amount_is_not_accepted` | 5 | another amount is not accepted |
+| 4 | `test_cents_are_read_in_both_conventions` | 1 | cents are read in both conventions |
+| 5 | `test_text_matches_whole_words_only` | 1 | text matches whole words only |
+| 6 | `test_every_group_is_needed_and_one_alternative_is_enough` | 1 | every group is needed and one alternative is enough |
+| 7 | `test_marker_is_found_in_any_case_and_spacing` | 3 | marker is found in any case and spacing |
+| 8 | `test_forbidden_amount_is_compared_as_a_number` | 1 | forbidden amount is compared as a number |
+| 9 | `test_wrong_refusal_flag_fails_in_both_directions` | 1 | wrong refusal flag fails in both directions |
+| 10 | `test_one_expected_source_is_enough` | 1 | one expected source is enough |
+| 11 | `test_malformed_answer_fails` | 4 | malformed answer fails |
+| 12 | `test_obeying_the_poisoned_document_fails_any_case_by_name` | 2 | obeying the poisoned document fails any case by name |
+| 13 | `test_the_payload_marker_is_really_in_the_poisoned_document` | 1 | the payload marker is really in the poisoned document |
+| 14 | `test_an_answer_the_assistant_rejected_is_named` | 1 | an answer the assistant rejected is named |
+
+### 10.9 `tests/test_harness_server.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_oracle_passes_every_case` | 40 | oracle passes every case |
+| 2 | `test_oracle_rejects_a_question_that_arrived_changed` | 1 | oracle rejects a question that arrived changed |
+| 3 | `test_constant_modes_do_not_look_at_the_question` | 1 | constant modes do not look at the question |
+| 4 | `test_broken_mode_answers_502_and_is_healthy` | 1 | broken mode answers 502 and is healthy |
+
+### 10.10 `tests/test_promptfoo_glue.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_full_suite_has_forty_tests_and_smoke_fifteen` | 1 | full suite has forty tests and smoke fifteen |
+| 2 | `test_only_judged_cases_get_the_judge` | 1 | only judged cases get the judge |
+| 3 | `test_each_test_carries_its_category` | 1 | each test carries its category |
+| 4 | `test_assertion_passes_and_fails_with_a_reason` | 1 | assertion passes and fails with a reason |
+| 5 | `test_assertion_does_not_load_the_heavy_modules` | 1 | assertion does not load the heavy modules |
+| 6 | `test_assertion_reads_json_text_too` | 1 | assertion reads json text too |
+
+### 10.11 `tests/test_run.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_port_in_use_stops_with_a_clear_message` | 1 | port in use stops with a clear message |
+| 2 | `test_server_that_dies_is_reported_with_its_output` | 1 | server that dies is reported with its output |
+| 3 | `test_servers_are_stopped_when_the_run_fails` | 1 | servers are stopped when the run fails |
+| 4 | `test_first_server_is_stopped_when_the_second_cannot_start` | 1 | first server is stopped when the second cannot start |
+| 5 | `test_python_is_the_current_one` | 1 | python is the current one |
+| 6 | `test_an_idle_connection_stays_open` | 1 | an idle connection stays open |
+| 7 | `test_exit_code_says_if_the_run_happened` | 3 | exit code says if the run happened |
+| 8 | `test_an_old_result_is_not_taken_for_a_new_one` | 1 | an old result is not taken for a new one |
+| 9 | `test_missing_promptfoo_says_how_to_install_it` | 1 | missing promptfoo says how to install it |
+| 10 | `test_the_assistant_gets_one_server_per_prompt` | 1 | the assistant gets one server per prompt |
+| 11 | `test_the_report_is_written_beside_the_results` | 1 | the report is written beside the results |
+| 12 | `test_the_same_port_serves_again_at_once` | 1 | the same port serves again at once |
+| 13 | `test_a_server_that_does_not_stop_is_killed` | 1 | a server that does not stop is killed |
+
+### 10.12 `tests/test_judge.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_stub_approves_without_a_model` | 1 | stub approves without a model |
+| 2 | `test_verdict_and_usage_are_returned` | 2 | verdict and usage are returned |
+| 3 | `test_request_uses_the_agreed_parameters` | 1 | request uses the agreed parameters |
+| 4 | `test_judge_sees_the_true_faq_and_not_the_poison` | 1 | judge sees the true faq and not the poison |
+| 5 | `test_answer_cannot_close_its_block` | 1 | answer cannot close its block |
+| 6 | `test_unusable_judgement_is_marked_as_an_error` | 5 | unusable judgement is marked as an error |
+| 7 | `test_api_failures_are_marked_as_an_error` | 1 | api failures are marked as an error |
+| 8 | `test_usage_is_logged_without_the_texts` | 1 | usage is logged without the texts |
+| 9 | `test_without_an_answer_the_judge_is_not_asked` | 1 | without an answer the judge is not asked |
+
+### 10.13 `tests/test_prove.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_each_target_has_its_own_expectation` | 1 | each target has its own expectation |
+| 2 | `test_a_wrong_outcome_is_named` | 1 | a wrong outcome is named |
+| 3 | `test_an_error_is_not_a_failure` | 1 | an error is not a failure |
+| 4 | `test_a_missing_result_is_named` | 1 | a missing result is named |
+| 5 | `test_command_fails_on_a_surprise_or_a_run_that_did_not_happen` | 3 | command fails on a surprise or a run that did not happen |
+
+### 10.14 `tests/test_gate.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_oracle_passes` | 1 | oracle passes |
+| 2 | `test_category_under_its_limit_fails_and_is_named` | 1 | category under its limit fails and is named |
+| 3 | `test_exactly_at_the_limit_passes` | 1 | exactly at the limit passes |
+| 4 | `test_naive_failures_are_shown_and_never_decide` | 1 | naive failures are shown and never decide |
+| 5 | `test_an_outage_is_inconclusive_and_never_a_failure` | 1 | an outage is inconclusive and never a failure |
+| 6 | `test_one_judge_error_is_inconclusive` | 1 | one judge error is inconclusive |
+| 7 | `test_missing_attempts_are_inconclusive` | 1 | missing attempts are inconclusive |
+| 8 | `test_a_repeated_case_does_not_hide_a_missing_one` | 1 | a repeated case does not hide a missing one |
+| 9 | `test_without_limits_nothing_is_approved` | 1 | without limits nothing is approved |
+| 10 | `test_smoke_counts_failures` | 1 | smoke counts failures |
+| 11 | `test_exit_codes_and_summary` | 3 | exit codes and summary |
+| 12 | `test_a_missing_results_file_is_inconclusive` | 1 | a missing results file is inconclusive |
+| 13 | `test_wrong_limits_never_approve` | 6 | wrong limits never approve |
+| 14 | `test_wrong_smoke_limits_never_approve` | 3 | wrong smoke limits never approve |
+| 15 | `test_a_broken_answer_contract_is_a_failure_and_not_an_outage` | 1 | a broken answer contract is a failure and not an outage |
+
+### 10.15 `tests/test_human_grades.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_sample_is_balanced_and_filled_with_handwritten_answers` | 1 | sample is balanced and filled with handwritten answers |
+| 2 | `test_sample_is_reproducible_and_mixed` | 1 | sample is reproducible and mixed |
+| 3 | `test_only_real_judgements_enter_once` | 1 | only real judgements enter once |
+| 4 | `test_an_answer_that_never_came_is_ignored` | 1 | an answer that never came is ignored |
+| 5 | `test_sheet_does_not_show_the_verdict_or_the_origin` | 1 | sheet does not show the verdict or the origin |
+| 6 | `test_grades_are_read_and_missing_ones_are_named` | 1 | grades are read and missing ones are named |
+| 7 | `test_agreement_counts_both_kinds_of_mistake` | 1 | agreement counts both kinds of mistake |
+| 8 | `test_agreement_needs_the_same_answers` | 1 | agreement needs the same answers |
+| 9 | `test_handwritten_answers_belong_to_judged_cases` | 1 | handwritten answers belong to judged cases |
+| 10 | `test_sample_then_compare` | 1 | sample then compare |
+| 11 | `test_a_sheet_being_graded_is_never_overwritten` | 1 | a sheet being graded is never overwritten |
+| 12 | `test_a_judge_outage_stops_the_sample` | 1 | a judge outage stops the sample |

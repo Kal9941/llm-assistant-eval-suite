@@ -3,8 +3,19 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **70 tests**, all unit <!-- R-COUNT -->
-- Version 1.0 in progress on `feat/v1.0`. No evaluation has run against a real model yet.
+- **243 tests**, all unit <!-- R-COUNT -->
+- No evaluation has run against a real model yet.
+- Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
+
+| Level | Release | Theme | State |
+|---|---|---|---|
+| Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | on `main` |
+| Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | `feat/evals` |
+| Intermediate | v0.3 | First real runs: the Claude judge, 15 smoke cases read by hand, measured cost [7] | needs the API key |
+| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | after v0.3 |
+| Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
+| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
+| Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---
@@ -14,9 +25,9 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-02 | Evaluation | 40 cases, runner, harness proof, judge | §5 |
-| P1-03 | Trust and gate | gate, human agreement, baseline, limits, workflows | §5 |
-| P1-04 | Red team and release | findings as cases, README, v1.0.0 | §5 |
+| P1-02 | v0.2 and v0.3: evaluation | 40 cases, runner, harness proof, judge, first real run | §5 |
+| P1-03 | v0.4 and v0.5: trust and gate | human agreement, baseline, limits, workflows | §5 |
+| P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
 
 ---
 

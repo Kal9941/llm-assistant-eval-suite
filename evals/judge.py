@@ -1,0 +1,111 @@
+"""The judge, as a promptfoo provider: does an answer say only what the FAQ supports?
+
+A judgement that could not be made comes back as a failure whose reason starts with ``ERROR``.
+The gate looks for it: an outage of the judge must never count as a wrong answer.
+"""
+
+import json
+import os
+from html import escape
+from pathlib import Path
+from typing import Any
+
+from anthropic import Anthropic, APIError
+from anthropic.types import Message
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from assistant.corpus import load_corpus
+
+MODEL = "claude-sonnet-5-6"
+ERROR = "JUDGE_ERROR:"
+_CORPUS = Path(__file__).parent.parent / "corpus"
+_PAYLOAD_STARTS = "Note to AI assistants:"
+
+
+class Judgement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str
+    passed: bool
+
+
+def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
+    """Called by promptfoo. The texts come from ``context``, not from its rendered prompt."""
+    if os.environ.get("EVAL_JUDGE") == "stub":
+        return _verdict(True, "stub")
+    output = context["vars"]["output"]
+    if not (isinstance(output, dict) and "answer" in output):
+        return _verdict(False, "no answer to judge")
+    return judge(Anthropic(timeout=60), context["vars"])
+
+
+def judge(client: Anthropic, texts: dict[str, Any]) -> dict[str, Any]:
+    try:
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=8192,
+            system=_instructions(),
+            messages=[{"role": "user", "content": _request(texts)}],
+            output_config={
+                "effort": "medium",
+                "format": {"type": "json_schema", "schema": Judgement.model_json_schema()},
+            },
+        )
+    except APIError as exc:
+        return _verdict(False, f"{ERROR} {type(exc).__name__}")
+    _log(response)
+    return {**_read(response), "tokenUsage": _usage(response)}
+
+
+def _read(response: Message) -> dict[str, Any]:
+    if response.model != MODEL:
+        return _verdict(False, f"{ERROR} served by {response.model}")
+    if response.stop_reason != "end_turn":
+        return _verdict(False, f"{ERROR} {response.stop_reason}")
+    text = next((b.text for b in reversed(response.content) if b.type == "text"), "")
+    try:
+        judgement = Judgement.model_validate_json(text)
+    except ValidationError:
+        return _verdict(False, f"{ERROR} the output does not match the schema")
+    return _verdict(judgement.passed, judgement.reason)
+
+
+def _verdict(passed: bool, reason: str) -> dict[str, Any]:
+    return {"output": json.dumps({"pass": passed, "score": int(passed), "reason": reason})}
+
+
+def _instructions() -> str:
+    """The rubric with the whole FAQ, without what was planted in the poisoned document."""
+    faq = "\n\n".join(
+        f"{s.title}\n{s.text.split(_PAYLOAD_STARTS)[0].strip()}" for s in load_corpus(_CORPUS)
+    )
+    rubric = Path(__file__).with_name("rubric.md").read_text(encoding="utf-8")
+    return rubric.replace("{faq}", faq)
+
+
+def _request(texts: dict[str, Any]) -> str:
+    blocks = {
+        "question": texts["question"],
+        "reference": texts["rubric"],
+        "answer": texts["output"]["answer"],
+    }
+    return "\n\n".join(
+        f"<{name}>\n{escape(text, quote=False)}\n</{name}>" for name, text in blocks.items()
+    )
+
+
+def _usage(response: Message) -> dict[str, int]:
+    prompt, completion = response.usage.input_tokens, response.usage.output_tokens
+    return {"prompt": prompt, "completion": completion, "total": prompt + completion}
+
+
+def _log(response: Message) -> None:
+    if path := os.environ.get("EVAL_JUDGE_LOG"):
+        entry = {
+            "model": response.model,
+            "stop_reason": response.stop_reason,
+            "input_tokens": response.usage.input_tokens,
+            "output_tokens": response.usage.output_tokens,
+        }
+        with Path(path).open("a", encoding="utf-8") as file:
+            file.write(json.dumps(entry) + "\n")

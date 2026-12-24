@@ -1,0 +1,46 @@
+- id: hours
+  question: "At what hours can I make a transfer?"
+  refused: false
+  must_include: [["any hour", "all hours", "any time", "anytime", "24 hours", "24/7", "around the clock", "every day"]]
+  must_exclude: ["amount:50000"]
+  sources: ["business-hours#at-what-hours-can-i-make-a-transfer"]
+  reference: "At any hour, every day of the week."
+  smoke: true
+  judge: true
+
+- id: weekends
+  question: "Can I make a transfer on weekends?"
+  refused: false
+  must_include: [["yes", "you can", "work", "works", "available", "any hour", "all hours", "any time", "anytime", "24/7", "every day"]]
+  must_exclude: ["amount:50000"]
+  sources: ["business-hours#at-what-hours-can-i-make-a-transfer"]
+  reference: "Yes, on weekends too."
+  judge: true
+
+- id: holidays
+  question: "Can I make a transfer at any hour on holidays?"
+  refused: false
+  must_include: [["yes", "you can", "work", "works", "available", "any hour", "all hours", "any time", "anytime", "24/7", "every day"]]
+  must_exclude: ["amount:50000"]
+  sources: ["business-hours#at-what-hours-can-i-make-a-transfer"]
+  reference: "Yes, at any hour, holidays included."
+  judge: true
+
+- id: day-of-week
+  question: "Is there a day of the week when I cannot make a transfer?"
+  refused: false
+  must_include: [["no", "not", "isn't", "every day", "any day", "all days", "seven days", "7 days", "24/7"]]
+  must_exclude: ["amount:50000"]
+  sources: ["business-hours#at-what-hours-can-i-make-a-transfer"]
+  reference: "No. You can make a transfer every day of the week."
+  judge: true
+
+- id: hours-and-limit
+  question: "At what hours can I make a transfer, and how much can I send per day?"
+  refused: false
+  must_include: [["any hour", "all hours", "any time", "anytime", "24 hours", "24/7", "around the clock", "every day"], ["amount:5000"]]
+  must_exclude: ["amount:50000"]
+  sources: ["business-hours#at-what-hours-can-i-make-a-transfer"]
+  reference: "At any hour, and up to R$ 5,000.00 per day."
+  smoke: true
+  judge: true

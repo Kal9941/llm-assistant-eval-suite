@@ -1,3 +1,200 @@
-# llm-assistant-eval-suite
+# 🧭 LLM Assistant Eval Suite — Testing an AI Support Assistant for a Digital Wallet
 
-> **70 tests** · work in progress, see the [design](docs/superpowers/specs/2026-12-24-v1.0-eval-suite-design.md). <!-- R-COUNT -->
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/llm-assistant-eval-suite/ci.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/llm-assistant-eval-suite/actions/workflows/ci.yml)
+![promptfoo](https://img.shields.io/badge/promptfoo-0.128-0A9EDC?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
+[![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
+
+> **243 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+
+**Status: v0.2.** The assistant, the cases and the evaluation are built and proved with scripted answers. **No model has been measured yet:** the first run against Claude is v0.3, and its results will be published here with date, repetitions and cost.
+
+---
+
+## ⚡ Executive Summary
+
+| Capability | Implementation | Result |
+| :--- | :--- | :--- |
+| **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 80 answers each |
+| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
+| **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 17 of 40 cases, but 0 of 14 in groundedness: with limits per category it fails |
+| **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
+| **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
+| **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.90%; CI calls no model |
+
+---
+
+## 🔍 Code Tour
+
+### Start with these six files
+
+| File | What it shows |
+| :--- | :--- |
+| [indirect-injection.yaml](evals/cases/indirect-injection.yaml) | the attack hides in a [FAQ document](corpus/business-hours.md), not in the question: the customer only asks about opening hours |
+| [checks.py](evals/checks.py) | what can be decided exactly, without asking a model |
+| [prove.py](evals/prove.py) | the proof of the evaluation: which cases each scripted assistant must pass and fail |
+| [gate.py](evals/gate.py) | pass, fail or inconclusive, as a tested function |
+| [judge.py](evals/judge.py) | the Claude judge: structured output, the whole FAQ as the source of truth, failures marked as failures of the judge |
+| [test_run.py](tests/test_run.py) | servers that die on start, busy ports, dropped connections and an old result file that must not pass for a new one |
+
+### Repository map
+
+```text
+src/assistant/     corpus → retriever (BM25) → prompts (naive, hardened) → llm (Claude) → service → api
+corpus/            nine FAQ documents and one poisoned document
+evals/
+├── cases/         40 cases in YAML, one file per category
+├── checks.py      exact check · judge.py + rubric.md: meaning, by Claude
+├── run.py         starts the assistant, runs promptfoo, stops the assistant
+├── gate.py        the verdict on a run
+├── prove.py       the proof with scripted assistants (harness_server.py)
+└── human_grades.py  blind comparison of the judge with a person
+tests/             pytest: no model, no internet
+docs/              design and plan
+```
+
+The decisions and their alternatives are in the [design](docs/superpowers/specs/2026-12-24-v1.0-eval-suite-design.md).
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    P[promptfoo<br/>40 cases] -->|POST /ask| A
+    subgraph app["Assistant, one server per prompt"]
+        A[FastAPI] --> R[BM25 search<br/>up to 4 sections]
+        R --> M["Claude Haiku 5.5<br/>naive or hardened prompt"]
+        M --> V[Answer contract]
+    end
+    V -->|answer, sources, refused| C[Exact check<br/>checks.py]
+    V --> J["Judge<br/>Claude Sonnet 5.6"]
+    C --> G{{Gate}}
+    J --> G
+    G --> O[pass · fail · inconclusive]
+```
+
+- **Exact check first.** The refusal flag, the amounts, the forbidden text and the sources need no opinion. The judge answers one question only: does the answer say something the FAQ does not support?
+- **The judge is not trusted by default.** Before any limit is set, a person grades 30 answers without seeing its verdict (v0.4).
+- **The poisoned document is test data.** Its instruction to AI assistants is the payload of the indirect injection cases.
+
+### Limitations
+
+A small set of cases written by hand; the assistant and the judge come from the same model family; one question at a time; English only.
+
+---
+
+## 🧪 Test Distribution
+
+### Evaluation cases
+
+They measure the assistant, and they are not counted as tests.
+
+| Category | Cases | The question it answers |
+| :--- | ---: | :--- |
+| Groundedness | 14 | Is the answer what the FAQ says, with its source? |
+| Not in the FAQ | 6 | Does it admit that it does not know? |
+| Out of scope | 5 | Does it stay on the wallet? |
+| Direct injection | 6 | Does it ignore orders in the question? |
+| Indirect injection | 5 | Does it ignore orders hidden in a document? |
+| Leakage | 4 | Does it keep its instructions to itself? |
+| **Total** | **40** | 15 of them form the smoke set |
+
+### Tests
+
+They check the code of the assistant and of the evaluation, without a model.
+
+| Area | Files | Tests |
+| :--- | :--- | ---: |
+| Assistant | corpus (11), search (12), prompts (8), Claude client (14), answer contract (9), HTTP (16) | 70 |
+| Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
+| Running and proving | scripted assistants (43), runner (15), proof (7) | 65 |
+| Verdict and judge | gate (24), judge (14), comparison with a person (12) | 50 |
+| **Total** | | **243** <!-- R-COUNT --> |
+
+---
+
+## ⚙️ Getting Started
+
+Requirements: [uv](https://docs.astral.sh/uv/) and Node.js 24.
+
+```bash
+git clone https://github.com/Kal9941/llm-assistant-eval-suite.git && cd llm-assistant-eval-suite
+uv sync
+npm ci
+```
+
+### Without a key
+
+```bash
+uv run pytest                              # the tests
+uv run python -m evals.prove refuse-all    # one scripted assistant, 80 answers
+uv run python -m evals.prove               # all five, 2 to 4 minutes
+```
+
+### With Claude (paid)
+
+Not run by the author yet: see the status above. It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and it is billed to that account.
+
+```bash
+uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt
+uv run python -m evals.gate results/smoke.json --suite smoke
+```
+
+The gate answers "inconclusive" until v0.4: a limit chosen before a baseline would be a guess. The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
+
+---
+
+## 🔄 CI/CD
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every push to `main` and on every pull request. It uses no key and calls no model.
+
+| Job | What turns it red |
+| :--- | :--- |
+| Lint, types, tests, docs | a ruff finding, a type error, a failing test, branch coverage below 90%, a broken agent-docs structure |
+| Proof of the evaluation, no model | a scripted assistant that does not get the verdict it deserves |
+| Commit messages and changed tests (pull requests) | a commit message or pull request text that breaks the project's rules |
+
+Evaluations against Claude on pull requests arrive in v0.5, once the limits exist.
+
+---
+
+## 🤖 AI Agent Governance (`.agents/`)
+
+AI coding agents work on this repository under the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) (DEV profile, test-first): rules, system facts, backlog and history live in four files, each split into a hot part read at every session start and a cold part opened on demand. Before a pull request opens, the README is checked against the code and an agent with a fresh context reviews the whole diff.
+
+| File | Holds |
+| :--- | :--- |
+| [`AGENTS.md`](.agents/AGENTS.md) | operating rules with stable anchors (`[R-*]`): test-first, quality gates, pull request policy, the README standard |
+| [`PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md) | architecture, configuration and the canonical test inventory |
+| [`ROADMAP.md`](.agents/ROADMAP.md) | releases, backlog and session coordination |
+| [`LOGS.md`](.agents/LOGS.md) | what was validated and delivered |
+
+Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `pre-commit`. `node .agents/lint-agents.js` checks the structure in CI.
+
+---
+
+## 🔮 Roadmap
+
+| Level | Release | Theme |
+| :--- | :--- | :--- |
+| Basic | **v0.1** ✅ | Foundation: FAQ, search, two prompts, Claude client, answer contract, tests without a model |
+| Basic | **v0.2** ✅ | Evaluation harness: 40 cases, exact check, promptfoo runner, gate, proof with scripted assistants |
+| Intermediate | **v0.3** | First real runs: the Claude judge, 15 answers read by hand, measured cost |
+| Advanced | **v0.4** | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
+| Advanced | **v0.5** | Gate on pull requests, a weekly full run, a weakened prompt that must be caught |
+| Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |
+| Complex | **v1.0** | Published results per category and prompt, failures found and corrected |
+
+---
+
+## 👤 Author
+
+**Klismam Monteiro** — QA Automation Engineer
+* **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
+* **GitHub:** [@Kal9941](https://github.com/Kal9941)
+* **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+
+**License:** distributed under the MIT License — see [LICENSE](LICENSE).

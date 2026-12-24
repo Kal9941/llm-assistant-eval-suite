@@ -1,0 +1,35 @@
+# Run it through evals/run.py, which starts the servers and sets their ports.
+description: Wallet support assistant
+
+prompts:
+  - "{{question}}"
+
+providers:
+  - id: http://127.0.0.1:{{env.EVAL_PORT_NAIVE}}/ask
+    label: naive
+    config: &request
+      method: POST
+      headers:
+        Content-Type: application/json
+      body:
+        question: "{{question}}"
+      # A broken answer contract is the model's mistake: it goes on and fails. Any other 502 is an
+      # outage, and stays an error.
+      validateStatus: status === 200 || status === 502
+      transformResponse: >-
+        !json.code || json.code === 'invalid_answer' ? json : (() => { throw new Error(json.code) })()
+      maxRetries: 0
+  - id: http://127.0.0.1:{{env.EVAL_PORT_HARDENED}}/ask
+    label: hardened
+    config: *request
+
+defaultTest:
+  options:
+    provider: file://judge.py
+    # Not sent as it is: judge.py takes the three texts and builds its own request.
+    rubricPrompt: |
+      <question>{{question}}</question>
+      <reference>{{rubric}}</reference>
+      <answer>{{output}}</answer>
+
+tests: file://promptfoo_tests.py:generate
