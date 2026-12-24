@@ -23,6 +23,7 @@ from pathlib import Path
 from evals.harness_server import MODES
 
 ROOT = Path(__file__).parent.parent
+PROMPTFOO = ROOT / "node_modules" / "promptfoo" / "dist" / "src" / "entrypoint.js"
 LABELS = ("naive", "hardened")
 FIRST_PORT = 8101
 START_SECONDS = 20
@@ -147,10 +148,15 @@ def _servers(target: str, ports: dict[str, int], logs: Path) -> list[Server]:
 
 def _promptfoo(suite: str, labels: Sequence[str], repeat: int, output: Path) -> list[str]:
     node = shutil.which("node")
-    entry = ROOT / "node_modules" / "promptfoo" / "dist" / "src" / "entrypoint.js"
-    if node is None or not entry.exists():
+    if node is None or not PROMPTFOO.exists():
         raise RunError("promptfoo is not installed; run: npm ci")
-    command = [node, str(entry), "eval", "--config", str(ROOT / "evals" / "promptfooconfig.yaml")]
+    command = [
+        node,
+        str(PROMPTFOO),
+        "eval",
+        "--config",
+        str(ROOT / "evals" / "promptfooconfig.yaml"),
+    ]
     command += [
         "--no-cache",
         "--no-progress-bar",
@@ -160,6 +166,7 @@ def _promptfoo(suite: str, labels: Sequence[str], repeat: int, output: Path) -> 
         str(repeat),
     ]
     command += ["--filter-providers", f"^({'|'.join(labels)})$", "--output", str(output)]
+    command += ["--output", str(output.with_suffix(".html"))]
     return command
 
 

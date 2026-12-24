@@ -8,6 +8,9 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-24 (main) · `evals.run`, `test_an_idle_connection_stays_open` · — · random ECONNRESET: uvicorn closed idle connections after 5 s; keep-alive raised to 300 s
+- 2026-12-24 (main) · `evals.run`, `test_an_old_result_is_not_taken_for_a_new_one` · — · a crash of promptfoo passed for a finished run when an old file existed; fixed
+- 2026-12-24 (main) · `evals.prove`, four baselines · — · verdicts as expected, no model
 - 2026-12-24 (main) · ACF v2.11.0, DEV profile · — · installed; `request-monitor` left out: no request queues here
 - 2026-12-24 (main) · corpus and `tests/test_corpus.py` · — · 11 tests passed; facts checked against the wallet v1.0.1
 

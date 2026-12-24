@@ -3,8 +3,8 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **70 tests**, all unit <!-- R-COUNT -->
-- Version 1.0 in progress on `feat/v1.0`. No evaluation has run against a real model yet.
+- **218 tests**, all unit <!-- R-COUNT -->
+- Version 1.0 in progress on `feat/evals`: assistant, evaluation, judge, gate and workflows are written; credential, baseline, limits and human grades are missing. No evaluation has run against a real model yet.
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---

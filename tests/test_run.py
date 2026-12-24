@@ -142,3 +142,15 @@ def test_the_assistant_gets_one_server_per_prompt(tmp_path: Path) -> None:
     servers = run._servers("assistant", {"naive": 1, "hardened": 2}, tmp_path)
     assert [s.environment["ASSISTANT_PROMPT_VERSION"] for s in servers] == ["naive", "hardened"]
     assert len({s.environment["ASSISTANT_LOG"] for s in servers}) == 2
+
+
+def test_the_report_is_written_beside_the_results(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    entry = tmp_path / "entry.js"
+    entry.touch()
+    monkeypatch.setattr(run, "PROMPTFOO", entry)
+    monkeypatch.setattr("shutil.which", lambda _: "node")
+    command = run._promptfoo("full", ("naive", "hardened"), 3, tmp_path / "full.json")
+    outputs = [command[i + 1] for i, part in enumerate(command) if part == "--output"]
+    assert outputs == [str(tmp_path / "full.json"), str(tmp_path / "full.html")]

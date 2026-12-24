@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 70 | `tests/` | no model, no network <!-- R-COUNT: Unit --> |
-| **Total** | **70** | | <!-- R-COUNT --> |
+| Unit | 218 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **218** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -31,7 +31,7 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 ---
 
 ## 2. Technology Stack
-- Python 3.13, uv, FastAPI, Pydantic, `anthropic` SDK; pytest, ruff, mypy `--strict`. Planned: Node 24 and promptfoo 0.128.0 for the evaluations.
+- Python 3.13, uv, FastAPI, Pydantic, `anthropic` SDK; pytest, ruff, mypy `--strict`; Node 24 and promptfoo 0.128.0 (pinned in `package-lock.json`).
 
 ---
 
@@ -40,7 +40,11 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 src/assistant/   corpus (documents -> sections) · retriever (BM25) · prompts/ (naive, hardened)
                  llm (Claude client, call log) · service (answer contract) · api · config
 corpus/          nine FAQ documents and one poisoned document
-tests/           pytest, no network
+evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge + rubric.md (Claude judge)
+                 run (servers + promptfoo) · gate (verdict) · harness_server + prove (scripted proof)
+                 human_grades + human-grades/ (blind grading of the judge)
+tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the four baselines
+.github/         ci (no model) · pr-evals (smoke) · full-evals (weekly and manual)
 docs/            design and plan
 ```
 
@@ -49,11 +53,14 @@ docs/            design and plan
 ## 4. Environment Variables and Configuration
 - `ANTHROPIC_API_KEY`: only for runs against a real model; never in a file of the repository.
 - `ASSISTANT_PROMPT_VERSION` (`hardened`), `ASSISTANT_CORPUS` (`corpus`), `ASSISTANT_LOG` (none), `ASSISTANT_MODEL` (`claude-haiku-5-5`), `ASSISTANT_TIMEOUT_SECONDS` (20).
+- Set by `evals.run`, not by hand: `EVAL_SUITE`, `EVAL_PORT_NAIVE`, `EVAL_PORT_HARDENED`, `EVAL_JUDGE` (`stub` = no model), `EVAL_JUDGE_LOG`.
 
 ---
 
 ## 5. Architecture
-- Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. The evaluations are not built yet.
+- Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. 
+- Evaluation: `evals.run` starts one server per prompt → promptfoo asks over HTTP → exact check, then the judge → JSON in `results/` → `evals.gate`: 0 pass, 1 fail, 3 inconclusive. Without `evals/limits.json` the gate approves nothing.
+- Harness proof: `python -m evals.prove [oracle refuse-all answer-all broken]`, no model, about 30 s per target.
 
 ---
 
