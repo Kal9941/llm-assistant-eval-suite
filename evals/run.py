@@ -23,6 +23,7 @@ from pathlib import Path
 
 from evals.credit import ENDED, alarm, exhausted, require_credit
 from evals.harness_server import MODES
+from evals.record import cost
 
 ROOT = Path(__file__).parent.parent
 PROMPTFOO = ROOT / "node_modules" / "promptfoo" / "dist" / "src" / "entrypoint.js"
@@ -214,6 +215,8 @@ def main() -> int:
         print(f"error: promptfoo stopped with code {code}", file=sys.stderr)
         return 2
     print(f"results: {output}\nlogs: {logs}")
+    if models := cost(logs):
+        print(f"cost at list price: US$ {sum(m['usd'] for m in models.values()):.4f}")
     if lost := exhausted(json.loads(output.read_text(encoding="utf-8"))):
         print(alarm(f"{ENDED} ({lost} answers lost)"), file=sys.stderr)
         return 2

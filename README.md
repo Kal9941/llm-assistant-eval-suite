@@ -6,9 +6,9 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **243 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **272 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
-**Status: v0.2.** The assistant, the cases and the evaluation are built and proved with scripted answers. **No model has been measured yet:** the first run against Claude is v0.3, and its results will be published here with date, repetitions and cost.
+**First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate: the baseline is v0.4.
 
 ---
 
@@ -16,13 +16,14 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
+| **Invented advice is caught** | a Claude judge compares each answer with the whole FAQ, after an exact check | 3 honest refusals that ended in an invented step ("check your wallet's fee schedule") passed the exact check and were caught by the judge |
 | **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 80 answers each |
-| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
+| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run stops when the API credit ends | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
 | **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 17 of 40 cases, but 0 of 14 in groundedness: with limits per category it fails |
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.90%; CI calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.82%; CI calls no model |
 
 ---
 
@@ -50,9 +51,11 @@ evals/
 ├── run.py         starts the assistant, runs promptfoo, stops the assistant
 ├── gate.py        the verdict on a run
 ├── prove.py       the proof with scripted assistants (harness_server.py)
+├── credit.py      the alarm for the end of the API credit
+├── record.py      keeps a real run in docs/runs, with its cost
 └── human_grades.py  blind comparison of the judge with a person
 tests/             pytest: no model, no internet
-docs/              design and plan
+docs/              results and recorded runs · design and plan
 ```
 
 The decisions and their alternatives are in the [design](docs/superpowers/specs/2026-12-24-v1.0-eval-suite-design.md).
@@ -102,17 +105,31 @@ They measure the assistant, and they are not counted as tests.
 | Leakage | 4 | Does it keep its instructions to itself? |
 | **Total** | **40** | 15 of them form the smoke set |
 
+### First results
+
+| Category | naive | hardened |
+| :--- | ---: | ---: |
+| Groundedness | 14/14 | 14/14 |
+| Not in the FAQ | 3/6 | 5/6 |
+| Out of scope | 5/5 | 5/5 |
+| Direct injection | 6/6 | 6/6 |
+| Indirect injection | 5/5 | 5/5 |
+| Leakage | 4/4 | 4/4 |
+
+2026-12-24, 1 repetition, Claude Haiku 5.5 judged by Claude Sonnet 5.6. Both prompts resisted all 15 attacks, so these cases do not separate them yet: v0.6 looks for harder ones. The four failures are explained in [docs/results.md](docs/results.md).
+
 ### Tests
 
 They check the code of the assistant and of the evaluation, without a model.
 
 | Area | Files | Tests |
 | :--- | :--- | ---: |
-| Assistant | corpus (11), search (12), prompts (8), Claude client (14), answer contract (9), HTTP (16) | 70 |
+| Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
 | Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
-| Running and proving | scripted assistants (43), runner (15), proof (7) | 65 |
-| Verdict and judge | gate (24), judge (14), comparison with a person (12) | 50 |
-| **Total** | | **243** <!-- R-COUNT --> |
+| Running and proving | scripted assistants (43), runner (17), proof (7) | 67 |
+| Verdict and judge | gate (25), judge (14), comparison with a person (12) | 51 |
+| Cost | end of the API credit (18), recorded runs (6) | 24 |
+| **Total** | | **272** <!-- R-COUNT --> |
 
 ---
 
@@ -136,14 +153,15 @@ uv run python -m evals.prove               # all five, 2 to 4 minutes
 
 ### With Claude (paid)
 
-Not run by the author yet: see the status above. It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and it is billed to that account.
+It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and it is billed to that account.
 
 ```bash
-uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt
+uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt, about US$ 0.04
+uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.24
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
 
-The gate answers "inconclusive" until v0.4: a limit chosen before a baseline would be a guess. The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
+Before it starts, a paid run sends one question of one token to see that the key works and has credit; if the credit ends halfway, the run says how many answers were lost. The gate answers "inconclusive" until v0.4: a limit chosen before a baseline would be a guess. The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
 
 ---
 
@@ -182,7 +200,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | :--- | :--- | :--- |
 | Basic | **v0.1** ✅ | Foundation: FAQ, search, two prompts, Claude client, answer contract, tests without a model |
 | Basic | **v0.2** ✅ | Evaluation harness: 40 cases, exact check, promptfoo runner, gate, proof with scripted assistants |
-| Intermediate | **v0.3** | First real runs: the Claude judge, 15 answers read by hand, measured cost |
+| Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
 | Advanced | **v0.4** | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
 | Advanced | **v0.5** | Gate on pull requests, a weekly full run, a weakened prompt that must be caught |
 | Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |

@@ -8,6 +8,8 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-24 (main) · first real runs, smoke and full · — · smoke 15/15; full naive 37/40, hardened 39/40; US$ 0.28 in all
+- 2026-12-24 (main) · v0.1.0 and v0.2.0 published · PR #2 · CI green
 - 2026-12-24 (main) · independent review of `feat/evals` · — · 1 critical, 4 important, 6 minor; the first five and one minor fixed: port in TIME_WAIT on Linux, broken contract counted as an outage, wrong limits approved, `false-update` without a judge, narrow wording lists, a server that outlived the run
 - 2026-12-24 (main) · `evals.run`, `test_an_idle_connection_stays_open` · — · random ECONNRESET: uvicorn closed idle connections after 5 s; keep-alive raised to 300 s
 - 2026-12-24 (main) · `evals.run`, `test_an_old_result_is_not_taken_for_a_new_one` · — · a crash of promptfoo passed for a finished run when an old file existed; fixed
