@@ -4,45 +4,53 @@ from typing import Any
 
 import pytest
 
+from evals.cases import Case, load_cases
+from evals.judge import ERROR
 from evals.record import cost, main, record
+
+SMOKE = [c for c in load_cases() if c.smoke]
+JUDGED = sum(c.judge for c in SMOKE)
 
 
 def call(model: str, tokens_in: int, tokens_out: int) -> str:
     return json.dumps({"model": model, "input_tokens": tokens_in, "output_tokens": tokens_out})
 
 
-@pytest.fixture
-def logs(tmp_path: Path) -> Path:
-    folder = tmp_path / "logs"
+def write_logs(folder: Path, *, hardened: int, judge: int) -> Path:
     folder.mkdir()
     haiku, sonnet = call("claude-haiku-5-5", 1000, 100), call("claude-sonnet-5-6", 2000, 50)
-    (folder / "calls-naive.jsonl").write_text(f"{haiku}\n{haiku}\n", encoding="utf-8")
-    (folder / "calls-judge.jsonl").write_text(f"{sonnet}\n", encoding="utf-8")
-    (folder / "server-naive-1.log").write_text("not a call", encoding="utf-8")
+    (folder / "calls-hardened.jsonl").write_text(f"{haiku}\n" * hardened, encoding="utf-8")
+    (folder / "calls-judge.jsonl").write_text(f"{sonnet}\n" * judge, encoding="utf-8")
+    (folder / "server-hardened-1.log").write_text("not a call", encoding="utf-8")
     return folder
 
 
-def run(output: Any = None, error: str | None = None) -> dict[str, Any]:
-    parts = [
-        {"pass": True, "reason": "ok", "assertion": {"type": "python"}},
-        {"pass": False, "reason": "invents a step", "assertion": {"type": "llm-rubric"}},
-    ]
-    row = {
-        "provider": {"label": "naive", "id": "http://127.0.0.1:8101/ask"},
-        "metadata": {"case_id": "fee", "category": "not-in-faq"},
-        "failureReason": 2 if error else 1,
-        "error": error,
-        "response": {"output": output} if output else None,
-        "gradingResult": None if error else {"componentResults": parts},
+@pytest.fixture
+def logs(tmp_path: Path) -> Path:
+    return write_logs(tmp_path / "logs", hardened=len(SMOKE), judge=JUDGED)
+
+
+def row(case: Case) -> dict[str, Any]:
+    parts = [{"pass": True, "reason": "ok", "assertion": {"type": "python"}}]
+    if case.judge:
+        parts.append({"pass": True, "reason": "supported", "assertion": {"type": "llm-rubric"}})
+    output = {"answer": case.reference, "sources": case.sources, "refused": case.refused}
+    return {
+        "provider": {"label": "hardened", "id": "http://127.0.0.1:8101/ask"},
+        "metadata": {"case_id": case.id, "category": case.category},
+        "failureReason": 0,
+        "response": {"output": output},
+        "gradingResult": {"componentResults": parts},
     }
-    return {"results": {"timestamp": "2026-12-24T20:11:56.948Z", "results": [row]}}
 
 
-ANSWER = {"answer": "Check the settings.", "sources": [], "refused": True}
+def run() -> dict[str, Any]:
+    rows = [row(c) for c in SMOKE]
+    return {"results": {"timestamp": "2026-12-24T20:11:56.948Z", "results": rows}}
 
 
-def test_cost_is_added_per_model(logs: Path) -> None:
-    calls = cost(logs)
+def test_cost_is_added_per_model(tmp_path: Path) -> None:
+    calls = cost(write_logs(tmp_path / "l", hardened=2, judge=1))
     assert calls["claude-haiku-5-5"] == {"calls": 2, "input": 2000, "output": 200, "usd": 0.0003}
     assert calls["claude-sonnet-5-6"] == {"calls": 1, "input": 2000, "output": 50, "usd": 0.0045}
 
@@ -54,35 +62,76 @@ def test_a_model_without_a_price_is_named(logs: Path) -> None:
 
 
 def test_record_keeps_the_answer_and_every_reason(logs: Path) -> None:
-    entry = record(run(ANSWER), logs)
-    assert (entry["date"], entry["usd"]) == ("2026-12-24", 0.0048)
-    assert entry["answers"] == [
-        {
-            "prompt": "naive",
-            "category": "not-in-faq",
-            "case": "fee",
-            "outcome": "failed",
-            **ANSWER,
-            "check": "ok",
-            "judge": "invents a step",
-        }
-    ]
-
-
-def test_an_error_is_recorded_as_an_error(logs: Path) -> None:
-    answer = record(run(error="HTTP call failed\n    at file:///C:/Users/someone/x.js"), logs)
-    assert answer["answers"][0]["outcome"] == "error"
-    assert "Users" not in json.dumps(answer)
+    data = run()
+    index = next(i for i, c in enumerate(SMOKE) if c.judge)
+    data["results"]["results"][index]["failureReason"] = 1
+    entry = record(data, logs)
+    case = SMOKE[index]
+    assert entry["date"] == "2026-12-24"
+    assert entry["usd"] == pytest.approx(len(SMOKE) * 0.00015 + JUDGED * 0.0045, abs=0.0001)
+    assert entry["answers"][index] == {
+        "prompt": "hardened",
+        "category": case.category,
+        "case": case.id,
+        "outcome": "failed",
+        "answer": case.reference,
+        "sources": case.sources,
+        "refused": case.refused,
+        "check": "ok",
+        "judge": "supported",
+    }
 
 
 def test_a_scripted_run_is_not_recorded(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="no model"):
-        record(run(ANSWER), tmp_path)
+        record(run(), tmp_path)
+
+
+@pytest.mark.parametrize(("hardened", "judge"), [(40, JUDGED), (15, JUDGED + 1), (14, JUDGED)])
+def test_the_logs_of_another_run_are_refused(tmp_path: Path, hardened: int, judge: int) -> None:
+    other = write_logs(tmp_path / "other", hardened=hardened, judge=judge)
+    with pytest.raises(ValueError, match="another run"):
+        record(run(), other)
+
+
+def test_a_run_with_missing_answers_is_refused(tmp_path: Path) -> None:
+    data = run()
+    del data["results"]["results"][10:]
+    judged = sum(c.judge for c in SMOKE[:10])
+    with pytest.raises(ValueError, match="incomplete"):
+        record(data, write_logs(tmp_path / "l", hardened=10, judge=judged))
+
+
+def test_a_run_with_a_lost_answer_is_refused(logs: Path) -> None:
+    data = run()
+    data["results"]["results"][0]["failureReason"] = 2
+    with pytest.raises(ValueError, match="1 answers were lost"):
+        record(data, logs)
+
+
+def test_a_run_the_judge_could_not_finish_is_refused(logs: Path) -> None:
+    data = run()
+    index = next(i for i, c in enumerate(SMOKE) if c.judge)
+    lost = data["results"]["results"][index]
+    lost["failureReason"] = 1
+    lost["gradingResult"]["componentResults"][1]["reason"] = f"{ERROR} no_credit"
+    with pytest.raises(ValueError, match="1 answers were lost"):
+        record(data, logs)
 
 
 def test_command_writes_the_file_once(logs: Path, tmp_path: Path) -> None:
     results, output = tmp_path / "r.json", tmp_path / "runs" / "r.json"
-    results.write_text(json.dumps(run(ANSWER)), encoding="utf-8")
+    results.write_text(json.dumps(run()), encoding="utf-8")
     assert main([str(results), str(logs), str(output)]) == 0
-    assert json.loads(output.read_text(encoding="utf-8"))["usd"] == 0.0048
+    assert len(json.loads(output.read_text(encoding="utf-8"))["answers"]) == len(SMOKE)
     assert main([str(results), str(logs), str(output)]) == 2
+
+
+def test_command_says_why_a_run_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    results, output = tmp_path / "r.json", tmp_path / "o.json"
+    results.write_text(json.dumps(run()), encoding="utf-8")
+    assert main([str(results), str(tmp_path), str(output)]) == 2
+    assert "no model" in capsys.readouterr().err
+    assert not output.exists()

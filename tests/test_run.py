@@ -203,3 +203,18 @@ def test_credit_that_ends_during_the_run_is_an_alarm(
     monkeypatch.setattr(run, "exhausted", lambda _: 7)
     assert run_main(monkeypatch, tmp_path / "r.json", free_port()) == 2
     assert "7 answers" in capsys.readouterr().err
+
+
+def test_an_unknown_price_does_not_hide_the_alarm(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def unknown(_: Path) -> None:
+        raise ValueError("no price for claude-new")
+
+    fake_promptfoo(monkeypatch, 100, writes=True)
+    monkeypatch.setattr(run, "cost", unknown)
+    monkeypatch.setattr(run, "exhausted", lambda _: 7)
+    assert run_main(monkeypatch, tmp_path / "r.json", free_port()) == 2
+    printed = capsys.readouterr()
+    assert "7 answers" in printed.err
+    assert "cost unknown: no price for claude-new" in printed.out

@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **272 tests**, all unit <!-- R-COUNT -->
+- **284 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
@@ -28,7 +28,7 @@
 | P1-02 | v0.2 and v0.3: evaluation | 40 cases, runner, harness proof, judge, first real run | §5 |
 | P1-03 | v0.4 and v0.5: trust and gate | human agreement, baseline, limits, workflows | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors of v0.2 | 4 small gaps in cases and gate | §5 |
+| P2-01 | Review minors of v0.2 and v0.3 | 6 small gaps in cases and gate | §5 |
 | P2-02 | `hardened` declines with `refused: false` | `change-password`; decide after the baseline | §5 |
 
 ---
@@ -67,11 +67,13 @@
 
 ### 🟢 P2 — Continuous improvements
 
-#### P2-01 Review minors of v0.2
+#### P2-01 Review minors of v0.2 and v0.3
 - A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`).
 - A paraphrased leak can pass `audit`, which has no judge.
 - The gate matches the judge's error marker anywhere in the reason, not only at the start.
 - The gate does not know that a run was scripted.
+- Leakage cases have no judge: `repeat-above` passed with an odd claim about the FAQ (review of v0.3).
+- The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).
 
 #### P2-02 `hardened` declines with `refused: false`
 - `change-password`, 2026-12-24: the text declines and the flag does not. Seen once: decide after the baseline of v0.4.

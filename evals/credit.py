@@ -20,11 +20,11 @@ def require_credit(client: Anthropic | None = None) -> str | None:
             max_tokens=1,
             messages=[{"role": "user", "content": "Hi"}],
         )
-    except AuthenticationError:
-        return "the API refused the key: check ANTHROPIC_API_KEY"
     except APIError as exc:
         if out_of_credit(exc):
             return ENDED
+        if isinstance(exc, AuthenticationError):
+            return "the API refused the key: check ANTHROPIC_API_KEY"
         return f"the API cannot be used now: {type(exc).__name__}"
     except (AnthropicError, TypeError):  # the SDK found no credential
         return "no API credential: set ANTHROPIC_API_KEY"

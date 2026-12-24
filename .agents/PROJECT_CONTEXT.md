@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 272 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **272** | | <!-- R-COUNT --> |
+| Unit | 284 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **284** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -61,7 +61,7 @@ docs/            design and plan
 ## 5. Architecture
 - Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. 
 - Evaluation: `evals.run` starts one server per prompt → promptfoo asks over HTTP → exact check, then the judge → JSON in `results/` → `evals.gate`: 0 pass, 1 fail, 3 inconclusive. Without `evals/limits.json` the gate approves nothing.
-- Credit: `evals.run` sends one question of one token before a paid run; `assistant.credit` knows the five signs of "no credit" (two only by text). Locally the key lives in the user variable `LLM_EVAL_API_KEY` and is passed as `ANTHROPIC_API_KEY` to that process only.
+- Credit: `evals.run` sends one question of one token before a paid run; `assistant.credit` knows the five signs of "no credit" (three only by text, with any status). Locally the key lives in the user variable `LLM_EVAL_API_KEY` and is passed as `ANTHROPIC_API_KEY` to that process only.
 - Harness proof: `python -m evals.prove [oracle refuse-all answer-all rule-breaker broken]`, no model, about 30 s per target.
 
 ---
@@ -105,13 +105,13 @@ docs/            design and plan
 | `tests/test_checks.py` | §10.8 | 29 | exact check | — |
 | `tests/test_harness_server.py` | §10.9 | 43 | scripted baselines | `/ask` |
 | `tests/test_promptfoo_glue.py` | §10.10 | 6 | promptfoo | — |
-| `tests/test_run.py` | §10.11 | 17 | eval runner | `/health` |
+| `tests/test_run.py` | §10.11 | 18 | eval runner | `/health` |
 | `tests/test_judge.py` | §10.12 | 14 | Claude judge | — |
 | `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
 | `tests/test_gate.py` | §10.14 | 25 | verdict | — |
 | `tests/test_human_grades.py` | §10.15 | 12 | judge agreement | — |
-| `tests/test_credit.py` | §10.16 | 18 | API credit | — |
-| `tests/test_record.py` | §10.17 | 6 | recorded runs | — |
+| `tests/test_credit.py` | §10.16 | 23 | API credit | — |
+| `tests/test_record.py` | §10.17 | 12 | recorded runs | — |
 
 ### 10.1 `tests/test_api.py`
 | # | Location | Cases | What it validates |
@@ -254,6 +254,7 @@ docs/            design and plan
 | 13 | `test_a_server_that_does_not_stop_is_killed` | 1 | a server that does not stop is killed |
 | 14 | `test_a_paid_run_stops_before_the_servers_without_credit` | 1 | a paid run stops before the servers without credit |
 | 15 | `test_credit_that_ends_during_the_run_is_an_alarm` | 1 | credit that ends during the run is an alarm |
+| 16 | `test_an_unknown_price_does_not_hide_the_alarm` | 1 | an unknown price does not hide the alarm |
 
 ### 10.12 `tests/test_judge.py`
 | # | Location | Cases | What it validates |
@@ -327,6 +328,8 @@ docs/            design and plan
 | 9 | `test_an_answer_that_never_came_has_no_grading` | 1 | an answer that never came has no grading |
 | 10 | `test_without_a_credential_the_run_does_not_start` | 1 | without a credential the run does not start |
 | 11 | `test_the_alarm_is_hard_to_miss` | 2 | the alarm is hard to miss |
+| 12 | `test_the_balance_text_counts_with_any_status` | 4 | the balance text counts with any status |
+| 13 | `test_a_limit_named_inside_another_message_is_not_lack_of_credit` | 1 | a limit named inside another message is not lack of credit |
 
 ### 10.17 `tests/test_record.py`
 | # | Location | Cases | What it validates |
@@ -334,6 +337,10 @@ docs/            design and plan
 | 1 | `test_cost_is_added_per_model` | 1 | cost is added per model |
 | 2 | `test_a_model_without_a_price_is_named` | 1 | a model without a price is named |
 | 3 | `test_record_keeps_the_answer_and_every_reason` | 1 | record keeps the answer and every reason |
-| 4 | `test_an_error_is_recorded_as_an_error` | 1 | an error is recorded as an error |
-| 5 | `test_a_scripted_run_is_not_recorded` | 1 | a scripted run is not recorded |
-| 6 | `test_command_writes_the_file_once` | 1 | command writes the file once |
+| 4 | `test_a_scripted_run_is_not_recorded` | 1 | a scripted run is not recorded |
+| 5 | `test_the_logs_of_another_run_are_refused` | 3 | the logs of another run are refused |
+| 6 | `test_a_run_with_missing_answers_is_refused` | 1 | a run with missing answers is refused |
+| 7 | `test_a_run_with_a_lost_answer_is_refused` | 1 | a run with a lost answer is refused |
+| 8 | `test_a_run_the_judge_could_not_finish_is_refused` | 1 | a run the judge could not finish is refused |
+| 9 | `test_command_writes_the_file_once` | 1 | command writes the file once |
+| 10 | `test_command_says_why_a_run_is_refused` | 1 | command says why a run is refused |

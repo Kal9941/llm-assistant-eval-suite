@@ -131,3 +131,16 @@ def test_the_alarm_is_hard_to_miss(
 ) -> None:
     monkeypatch.setenv("GITHUB_ACTIONS", on_github)
     assert alarm("NO API CREDIT").startswith(start)
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500])
+def test_the_balance_text_counts_with_any_status(status: int) -> None:
+    """The documentation gives the text of this error, and not its status."""
+    answer = {**TOO_LOW, "status_code": status}
+    assert out_of_credit(raised(answer))
+    assert require_credit(client(answer)) == ENDED
+
+
+def test_a_limit_named_inside_another_message_is_not_lack_of_credit() -> None:
+    text = "metadata: you have reached your specified API usage limits is too long"
+    assert not out_of_credit(raised(failure(400, "invalid_request_error", text)))

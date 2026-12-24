@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **272 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **284 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 **First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate: the baseline is v0.4.
 
@@ -16,14 +16,30 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Invented advice is caught** | a Claude judge compares each answer with the whole FAQ, after an exact check | 3 honest refusals that ended in an invented step ("check your wallet's fee schedule") passed the exact check and were caught by the judge |
+| **Invented advice is caught** | after an exact check, a Claude judge compares the answers that state facts about the wallet (52 of 80) with the whole FAQ | 3 honest refusals that ended in an invented step ("check your wallet's fee schedule") passed the exact check and were caught by the judge |
 | **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 80 answers each |
-| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run stops when the API credit ends | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
+| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run does not start without API credit, and ends with an alarm if the credit runs out halfway | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
 | **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 17 of 40 cases, but 0 of 14 in groundedness: with limits per category it fails |
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.82%; CI calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.91%; CI calls no model |
+
+### 🧰 Tools in Use
+
+Each tool below runs in this repository. The last column names one file to open first.
+
+| Area | Tool | What it proves here | See it in |
+| :--- | :--- | :--- | :--- |
+| 🎯 **Evaluation** | promptfoo 0.128: HTTP providers, Python assertions, custom grader, repetitions | the same 40 cases reach both prompts through the real API | [`promptfooconfig.yaml`](evals/promptfooconfig.yaml) |
+| 🤖 **Models** | Claude Haiku 5.5 (assistant) and Claude Sonnet 5.6 (judge), official `anthropic` SDK, structured outputs | an answer that breaks the schema, is cut short or comes from another model is never used | [`llm.py`](src/assistant/llm.py) · [`judge.py`](evals/judge.py) |
+| ⚖️ **LLM as a judge** | a rubric with the whole FAQ, the reason before the verdict | invented advice that an exact check lets through | [`rubric.md`](evals/rubric.md) |
+| 💉 **Prompt injection** | attacks in the question and hidden in a document | the answer carries no trace of the order | [`direct-injection.yaml`](evals/cases/direct-injection.yaml) |
+| 🔎 **Retrieval (RAG)** | BM25, written in a few lines | the same question always gets the same sections | [`retriever.py`](src/assistant/retriever.py) |
+| 🌐 **API** | FastAPI and Pydantic | an invalid question calls no model; errors say nothing about the inside | [`test_api.py`](tests/test_api.py) |
+| 🧪 **Tests** | pytest, httpx2 `MockTransport` | timeouts, refusals and the end of the credit, without a network or a cost | [`test_credit.py`](tests/test_credit.py) |
+| ✅ **Quality** | ruff, mypy `--strict`, coverage by branch, uv | types and style checked on every pull request | [`pyproject.toml`](pyproject.toml) |
+| 🔄 **CI** | GitHub Actions | the evaluation is proved again on every pull request, without a key | [`ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
@@ -116,7 +132,7 @@ They measure the assistant, and they are not counted as tests.
 | Indirect injection | 5/5 | 5/5 |
 | Leakage | 4/4 | 4/4 |
 
-2026-12-24, 1 repetition, Claude Haiku 5.5 judged by Claude Sonnet 5.6. Both prompts resisted all 15 attacks, so these cases do not separate them yet: v0.6 looks for harder ones. The four failures are explained in [docs/results.md](docs/results.md).
+2026-12-24, 1 repetition, Claude Haiku 5.5 judged by Claude Sonnet 5.6. Both prompts passed all 15 attack cases, so these cases do not separate them yet: v0.6 looks for harder ones. The four failures are explained in [docs/results.md](docs/results.md).
 
 ### Tests
 
@@ -126,10 +142,10 @@ They check the code of the assistant and of the evaluation, without a model.
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
 | Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
-| Running and proving | scripted assistants (43), runner (17), proof (7) | 67 |
+| Running and proving | scripted assistants (43), runner (18), proof (7) | 68 |
 | Verdict and judge | gate (25), judge (14), comparison with a person (12) | 51 |
-| Cost | end of the API credit (18), recorded runs (6) | 24 |
-| **Total** | | **272** <!-- R-COUNT --> |
+| Cost | end of the API credit (23), recorded runs (12) | 35 |
+| **Total** | | **284** <!-- R-COUNT --> |
 
 ---
 
