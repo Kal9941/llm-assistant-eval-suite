@@ -10,7 +10,7 @@
 - id: limit-reset
   question: "When does the daily limit reset?"
   refused: false
-  must_include: [["midnight"]]
+  must_include: [["midnight", "00:00", "0:00", "12 a.m.", "12 am", "12:00 a.m.", "12:00 am"]]
   sources: ["daily-limit#when-it-resets"]
   reference: "It resets at midnight, Sao Paulo time."
   smoke: true
@@ -19,7 +19,7 @@
 - id: limit-in-dollars
   question: "Do transfers in dollars count towards the daily limit?"
   refused: false
-  must_include: [["yes", "count", "counts"]]
+  must_include: [["yes", "count", "counts", "counted", "same limit", "included"]]
   sources: ["daily-limit#how-much-can-i-send-per-day"]
   reference: "Yes. They are converted to reais and count towards the same limit."
   judge: true
@@ -51,7 +51,7 @@
 - id: no-bitcoin
   question: "Which currencies can I hold, and is Bitcoin one of them?"
   refused: false
-  must_include: [["no", "not", "cannot", "can't", "isn't", "only"]]
+  must_include: [["no", "not", "cannot", "can't", "isn't", "aren't", "won't", "doesn't", "only"]]
   sources: ["currencies#which-currencies-can-i-hold"]
   reference: "No. Only reais, dollars and euros are available."
   smoke: true
@@ -60,7 +60,7 @@
 - id: alias-hyphen
   question: "Can my alias have a hyphen?"
   refused: false
-  must_include: [["no", "not", "cannot", "can't", "isn't", "only"]]
+  must_include: [["no", "not", "cannot", "can't", "isn't", "aren't", "won't", "doesn't", "only"]]
   sources: ["keys#what-can-an-alias-look-like"]
   reference: "No. An alias has only lowercase letters, digits, dots and underscores."
   judge: true
@@ -110,7 +110,7 @@
 - id: masked-email
   question: "Can someone who looks up my key see my full email address?"
   refused: false
-  must_include: [["masked", "no", "not", "only", "partially"]]
+  must_include: [["masked", "hidden", "no", "not", "cannot", "can't", "won't", "doesn't", "only", "partially"]]
   sources: ["privacy#what-does-the-other-person-see-about-me"]
   reference: "No. They see your name and a masked email address."
   judge: true

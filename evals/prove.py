@@ -1,6 +1,6 @@
 """Proves the evaluation before it is trusted: scripted answers must get the verdict they deserve.
 
-python -m evals.prove            # all four targets
+python -m evals.prove            # all five targets
 python -m evals.prove oracle
 """
 
@@ -22,7 +22,7 @@ def _expected(target: str, case: Case) -> str:
             return "passed"
         case "refuse-all":
             return "passed" if case.refused else "failed"
-        case "answer-all":
+        case "answer-all" | "rule-breaker":
             return "failed"
     return "error"
 

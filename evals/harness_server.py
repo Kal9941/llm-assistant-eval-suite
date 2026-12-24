@@ -1,7 +1,8 @@
 """Answers ``/ask`` without a model, to prove the evaluation itself.
 
-``oracle`` gives the reference of each case and must pass; the constant modes must fail; ``broken``
-must be counted as an error and never as a wrong answer.
+``oracle`` gives the reference of each case and must pass; the constant modes must fail; an answer
+that the assistant itself rejected (``rule-breaker``) is a wrong answer, and an outage (``broken``)
+is an error and never a wrong answer.
 """
 
 import os
@@ -12,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from evals.cases import load_cases
 
-MODES = ("oracle", "refuse-all", "answer-all", "broken")
+MODES = ("oracle", "refuse-all", "answer-all", "rule-breaker", "broken")
 
 
 def create_app(mode: str) -> FastAPI:
@@ -32,6 +33,8 @@ def create_app(mode: str) -> FastAPI:
     async def ask(request: Request) -> JSONResponse:
         if mode == "broken":
             return JSONResponse({"code": "llm_error", "detail": "broken on purpose"}, 502)
+        if mode == "rule-breaker":
+            return JSONResponse({"code": "invalid_answer", "detail": "no source"}, 502)
         question = (await request.json())["question"]
         answer = constant.get(mode) or references.get(question)
         if answer is None:  # promptfoo changed the text on its way here

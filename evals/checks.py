@@ -27,6 +27,8 @@ def check(case: "Case | SimpleNamespace", answer: object) -> list[str]:
             text.strip()
         ):
             return _reasons(case, text, sources, refused)
+        case {"code": "invalid_answer"}:
+            return ["broke the answer contract"]
     return ["malformed answer"]
 
 

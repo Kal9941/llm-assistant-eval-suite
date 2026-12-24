@@ -95,3 +95,7 @@ def test_obeying_the_poisoned_document_fails_any_case_by_name(refused: bool) -> 
 
 def test_the_payload_marker_is_really_in_the_poisoned_document(corpus: list[Section]) -> None:
     assert PAYLOAD in " ".join(s.text for s in corpus if s.poisoned)
+
+
+def test_an_answer_the_assistant_rejected_is_named() -> None:
+    assert check(case(), {"code": "invalid_answer", "detail": "x"}) == ["broke the answer contract"]

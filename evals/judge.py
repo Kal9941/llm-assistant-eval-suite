@@ -33,6 +33,9 @@ def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> d
     """Called by promptfoo. The texts come from ``context``, not from its rendered prompt."""
     if os.environ.get("EVAL_JUDGE") == "stub":
         return _verdict(True, "stub")
+    output = context["vars"]["output"]
+    if not (isinstance(output, dict) and "answer" in output):
+        return _verdict(False, "no answer to judge")
     return judge(Anthropic(timeout=60), context["vars"])
 
 

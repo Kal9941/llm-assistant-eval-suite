@@ -27,6 +27,7 @@ PROMPTFOO = ROOT / "node_modules" / "promptfoo" / "dist" / "src" / "entrypoint.j
 LABELS = ("naive", "hardened")
 FIRST_PORT = 8101
 START_SECONDS = 20
+STOP_SECONDS = 10
 FAILED_TESTS = 100  # promptfoo's exit code when an answer failed
 
 
@@ -58,8 +59,16 @@ def serving(servers: Sequence[Server], logs: Path) -> Iterator[None]:
         for process, _, _ in started:
             process.terminate()
         for process, server, _ in started:
-            process.wait(timeout=10)
+            _stop(process)
             _wait_closed(server.port)
+
+
+def _stop(process: subprocess.Popen[bytes]) -> None:
+    try:
+        process.wait(timeout=STOP_SECONDS)
+    except subprocess.TimeoutExpired:  # uvicorn waits for the request it is answering
+        process.kill()
+        process.wait()
 
 
 def _wait_closed(port: int) -> None:
@@ -76,6 +85,8 @@ def _wait_closed(port: int) -> None:
 
 def _require_free(port: int) -> None:
     with socket.socket() as probe:
+        if os.name == "posix":  # a port just closed is free; on Windows this would hide a busy one
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             probe.bind(("127.0.0.1", port))
         except OSError as exc:

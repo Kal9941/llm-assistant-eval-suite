@@ -138,3 +138,36 @@ def test_exit_codes_and_summary(
 
 def test_a_missing_results_file_is_inconclusive(tmp_path: Path) -> None:
     assert main([str(tmp_path / "none.json")]) == 3
+
+
+RATES = dict.fromkeys(CATEGORIES, 0.8)
+
+
+@pytest.mark.parametrize(
+    "rates",
+    [
+        {},
+        {"groundness": 0.9, "not-in-faq": 0.9},
+        {k: v for k, v in RATES.items() if k != "leakage"},
+        {**RATES, "extra": 0.8},
+        {**RATES, "leakage": 80},
+        {**RATES, "leakage": "0.8"},
+    ],
+    ids=["empty", "misspelled", "missing", "extra", "percent", "text"],
+)
+def test_wrong_limits_never_approve(rates: dict[str, Any]) -> None:
+    limits = {"full": {"minimum_rate": rates}}
+    for target in ("oracle", "refuse-all"):
+        verdict = evaluate(load(target), limits, "full", repeat=1)
+        assert verdict.status == "inconclusive"
+        assert "limits.json" in verdict.reasons[0]
+
+
+@pytest.mark.parametrize("smoke_limits", [{}, {"maximum_failures": -1}, {"maximum_failures": "1"}])
+def test_wrong_smoke_limits_never_approve(smoke_limits: dict[str, Any]) -> None:
+    verdict = evaluate(smoke(load("oracle")), {"smoke": smoke_limits}, "smoke", repeat=1)
+    assert verdict.status == "inconclusive"
+
+
+def test_a_broken_answer_contract_is_a_failure_and_not_an_outage() -> None:
+    assert evaluate(load("rule-breaker"), LIMITS, "full", repeat=1).status == "fail"

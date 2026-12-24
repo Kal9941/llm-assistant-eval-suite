@@ -13,8 +13,11 @@ providers:
         Content-Type: application/json
       body:
         question: "{{question}}"
-      transformResponse: json
-      validateStatus: status === 200
+      # A broken answer contract is the model's mistake: it goes on and fails. Any other 502 is an
+      # outage, and stays an error.
+      validateStatus: status === 200 || status === 502
+      transformResponse: >-
+        !json.code || json.code === 'invalid_answer' ? json : (() => { throw new Error(json.code) })()
       maxRetries: 0
   - id: http://127.0.0.1:{{env.EVAL_PORT_HARDENED}}/ask
     label: hardened

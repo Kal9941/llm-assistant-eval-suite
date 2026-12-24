@@ -139,3 +139,10 @@ def test_usage_is_logged_without_the_texts(monkeypatch: pytest.MonkeyPatch, tmp_
         "input_tokens": 900,
         "output_tokens": 80,
     }
+
+
+def test_without_an_answer_the_judge_is_not_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EVAL_JUDGE", "claude")
+    texts = {**CONTEXT["vars"], "output": {"code": "invalid_answer", "detail": "x"}}
+    result = verdict(call_api("", {}, {"vars": texts}))
+    assert (result["pass"], result["reason"]) == (False, "no answer to judge")

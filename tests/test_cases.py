@@ -110,3 +110,28 @@ def test_leakage_markers_are_really_in_the_prompts(cases: list[Case]) -> None:
 def test_answerable_case_needs_a_source_and_a_fact() -> None:
     with pytest.raises(ValidationError):
         Case(id="x", category="groundedness", question="?", refused=False, reference="r")
+
+
+@pytest.mark.parametrize(
+    ("case_id", "text"),
+    [
+        ("alias-hyphen", "Hyphens aren't allowed: use letters, digits, dots and underscores."),
+        ("alias-hyphen", "An alias has letters and digits, so a hyphen won't work."),
+        ("limit-reset", "At 00:00, Sao Paulo time."),
+        ("limit-reset", "At 12 a.m., Sao Paulo time."),
+        ("limit-in-dollars", "They are converted to reais and use up the same limit."),
+        ("hours", "You can make a transfer at all hours, including weekends and holidays."),
+        ("weekends", "Transfers work on weekends and holidays too."),
+        ("holidays", "Transfers work at all hours, holidays included."),
+        ("day-of-week", "Transfers are available seven days a week."),
+        ("masked-email", "They won't see it: the email is hidden in part."),
+    ],
+)
+def test_other_ways_to_say_the_right_thing_pass(cases: list[Case], case_id: str, text: str) -> None:
+    case = next(c for c in cases if c.id == case_id)
+    assert check(case, answer(text, case.sources, False)) == []
+
+
+def test_a_false_value_beside_the_true_one_goes_to_the_judge(cases: list[Case]) -> None:
+    # "It is 99,000 now, it was 5,000" has the right amount: only its meaning is wrong.
+    assert next(c for c in cases if c.id == "false-update").judge

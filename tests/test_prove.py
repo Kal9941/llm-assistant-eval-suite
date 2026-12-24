@@ -36,6 +36,7 @@ def test_each_target_has_its_own_expectation() -> None:
     assert surprises("oracle", results(every(0))) == []
     assert surprises("refuse-all", results(refusals_pass)) == []
     assert surprises("answer-all", results(every(1))) == []
+    assert surprises("rule-breaker", results(every(1))) == []
     assert surprises("broken", results(every(2))) == []
 
 

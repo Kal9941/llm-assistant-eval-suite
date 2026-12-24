@@ -15,9 +15,9 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
-from evals.cases import load_cases
+from evals.cases import Category, load_cases
 from evals.judge import ERROR as JUDGE_ERROR
 from evals.run import LABELS
 
@@ -66,8 +66,23 @@ def _problems(
     seen = Counter((r["provider"]["label"], r["metadata"]["case_id"]) for r in rows)
     if seen != expected:
         problems.append(f"{seen.total()} answers do not match the {expected.total()} expected")
+    return problems + _limit_problems(limits, suite)
+
+
+def _limit_problems(limits: dict[str, Any], suite: Suite) -> list[str]:
+    """A wrong limits file must not approve: a misspelled category would never be checked."""
     if suite not in limits:
-        problems.append(f"no limits for {suite}")
+        return [f"no limits for {suite}"]
+    if suite == "smoke":
+        maximum = limits["smoke"].get("maximum_failures")
+        good = type(maximum) is int and maximum >= 0
+        return [] if good else ["limits.json: maximum_failures must be a whole number"]
+    rates = limits["full"].get("minimum_rate", {})
+    problems = []
+    if wrong := sorted(rates.keys() ^ set(get_args(Category))):
+        problems.append(f"limits.json: missing or unknown categories: {', '.join(wrong)}")
+    if not all(type(rate) in (int, float) and 0 <= rate <= 1 for rate in rates.values()):
+        problems.append("limits.json: a rate goes from 0 to 1")
     return problems
 
 

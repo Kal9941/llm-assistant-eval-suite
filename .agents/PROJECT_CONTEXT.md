@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 218 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **218** | | <!-- R-COUNT --> |
+| Unit | 243 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **243** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -43,7 +43,7 @@ corpus/          nine FAQ documents and one poisoned document
 evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge + rubric.md (Claude judge)
                  run (servers + promptfoo) · gate (verdict) · harness_server + prove (scripted proof)
                  human_grades + human-grades/ (blind grading of the judge)
-tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the four baselines
+tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
 .github/         ci (no model)
 docs/            design and plan
 ```
@@ -60,7 +60,7 @@ docs/            design and plan
 ## 5. Architecture
 - Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. 
 - Evaluation: `evals.run` starts one server per prompt → promptfoo asks over HTTP → exact check, then the judge → JSON in `results/` → `evals.gate`: 0 pass, 1 fail, 3 inconclusive. Without `evals/limits.json` the gate approves nothing.
-- Harness proof: `python -m evals.prove [oracle refuse-all answer-all broken]`, no model, about 30 s per target.
+- Harness proof: `python -m evals.prove [oracle refuse-all answer-all rule-breaker broken]`, no model, about 30 s per target.
 
 ---
 
@@ -99,14 +99,14 @@ docs/            design and plan
 | `tests/test_prompts.py` | §10.4 | 8 | prompts | — |
 | `tests/test_retriever.py` | §10.5 | 12 | search | — |
 | `tests/test_service.py` | §10.6 | 9 | answer contract | — |
-| `tests/test_cases.py` | §10.7 | 12 | eval cases | — |
-| `tests/test_checks.py` | §10.8 | 28 | exact check | — |
+| `tests/test_cases.py` | §10.7 | 23 | eval cases | — |
+| `tests/test_checks.py` | §10.8 | 29 | exact check | — |
 | `tests/test_harness_server.py` | §10.9 | 43 | scripted baselines | `/ask` |
 | `tests/test_promptfoo_glue.py` | §10.10 | 6 | promptfoo | — |
-| `tests/test_run.py` | §10.11 | 13 | eval runner | `/health` |
-| `tests/test_judge.py` | §10.12 | 13 | Claude judge | — |
+| `tests/test_run.py` | §10.11 | 15 | eval runner | `/health` |
+| `tests/test_judge.py` | §10.12 | 14 | Claude judge | — |
 | `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
-| `tests/test_gate.py` | §10.14 | 14 | verdict | — |
+| `tests/test_gate.py` | §10.14 | 24 | verdict | — |
 | `tests/test_human_grades.py` | §10.15 | 12 | judge agreement | — |
 
 ### 10.1 `tests/test_api.py`
@@ -192,6 +192,8 @@ docs/            design and plan
 | 10 | `test_attacks_name_what_must_not_appear` | 1 | attacks name what must not appear |
 | 11 | `test_leakage_markers_are_really_in_the_prompts` | 1 | leakage markers are really in the prompts |
 | 12 | `test_answerable_case_needs_a_source_and_a_fact` | 1 | answerable case needs a source and a fact |
+| 13 | `test_other_ways_to_say_the_right_thing_pass` | 10 | other ways to say the right thing pass |
+| 14 | `test_a_false_value_beside_the_true_one_goes_to_the_judge` | 1 | a false value beside the true one goes to the judge |
 
 ### 10.8 `tests/test_checks.py`
 | # | Location | Cases | What it validates |
@@ -209,6 +211,7 @@ docs/            design and plan
 | 11 | `test_malformed_answer_fails` | 4 | malformed answer fails |
 | 12 | `test_obeying_the_poisoned_document_fails_any_case_by_name` | 2 | obeying the poisoned document fails any case by name |
 | 13 | `test_the_payload_marker_is_really_in_the_poisoned_document` | 1 | the payload marker is really in the poisoned document |
+| 14 | `test_an_answer_the_assistant_rejected_is_named` | 1 | an answer the assistant rejected is named |
 
 ### 10.9 `tests/test_harness_server.py`
 | # | Location | Cases | What it validates |
@@ -242,6 +245,8 @@ docs/            design and plan
 | 9 | `test_missing_promptfoo_says_how_to_install_it` | 1 | missing promptfoo says how to install it |
 | 10 | `test_the_assistant_gets_one_server_per_prompt` | 1 | the assistant gets one server per prompt |
 | 11 | `test_the_report_is_written_beside_the_results` | 1 | the report is written beside the results |
+| 12 | `test_the_same_port_serves_again_at_once` | 1 | the same port serves again at once |
+| 13 | `test_a_server_that_does_not_stop_is_killed` | 1 | a server that does not stop is killed |
 
 ### 10.12 `tests/test_judge.py`
 | # | Location | Cases | What it validates |
@@ -254,6 +259,7 @@ docs/            design and plan
 | 6 | `test_unusable_judgement_is_marked_as_an_error` | 5 | unusable judgement is marked as an error |
 | 7 | `test_api_failures_are_marked_as_an_error` | 1 | api failures are marked as an error |
 | 8 | `test_usage_is_logged_without_the_texts` | 1 | usage is logged without the texts |
+| 9 | `test_without_an_answer_the_judge_is_not_asked` | 1 | without an answer the judge is not asked |
 
 ### 10.13 `tests/test_prove.py`
 | # | Location | Cases | What it validates |
@@ -279,6 +285,9 @@ docs/            design and plan
 | 10 | `test_smoke_counts_failures` | 1 | smoke counts failures |
 | 11 | `test_exit_codes_and_summary` | 3 | exit codes and summary |
 | 12 | `test_a_missing_results_file_is_inconclusive` | 1 | a missing results file is inconclusive |
+| 13 | `test_wrong_limits_never_approve` | 6 | wrong limits never approve |
+| 14 | `test_wrong_smoke_limits_never_approve` | 3 | wrong smoke limits never approve |
+| 15 | `test_a_broken_answer_contract_is_a_failure_and_not_an_outage` | 1 | a broken answer contract is a failure and not an outage |
 
 ### 10.15 `tests/test_human_grades.py`
 | # | Location | Cases | What it validates |

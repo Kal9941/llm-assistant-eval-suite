@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **218 tests**, all unit <!-- R-COUNT -->
+- **243 tests**, all unit <!-- R-COUNT -->
 - No evaluation has run against a real model yet.
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 

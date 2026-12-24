@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **218 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **243 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 **Status: v0.2.** The assistant, the cases and the evaluation are built and proved with scripted answers. **No model has been measured yet:** the first run against Claude is v0.3, and its results will be published here with date, repetitions and cost.
 
@@ -16,13 +16,13 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **The evaluation is tested before the model** | four scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that is down | 4 of 4 get the verdict they deserve, over 80 answers each |
+| **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 80 answers each |
 | **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
-| **Refusing everything does not pay** | limits per category, not one average | an assistant that refuses everything passes 17 of 40 cases; groundedness is 0 of 14, so the gate fails it |
+| **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 17 of 40 cases, but 0 of 14 in groundedness: with limits per category it fails |
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
-| **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is an error of the assistant | 502 `invalid_answer`, not a silent fix that hides a failure |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.69%; CI calls no model |
+| **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.90%; CI calls no model |
 
 ---
 
@@ -109,10 +109,10 @@ They check the code of the assistant and of the evaluation, without a model.
 | Area | Files | Tests |
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (14), answer contract (9), HTTP (16) | 70 |
-| Cases and exact check | cases (12), check (28), promptfoo glue (6) | 46 |
-| Running and proving | scripted assistants (43), runner (13), proof (7) | 63 |
-| Verdict and judge | gate (14), judge (13), comparison with a person (12) | 39 |
-| **Total** | | **218** <!-- R-COUNT --> |
+| Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
+| Running and proving | scripted assistants (43), runner (15), proof (7) | 65 |
+| Verdict and judge | gate (24), judge (14), comparison with a person (12) | 50 |
+| **Total** | | **243** <!-- R-COUNT --> |
 
 ---
 
@@ -131,7 +131,7 @@ npm ci
 ```bash
 uv run pytest                              # the tests
 uv run python -m evals.prove refuse-all    # one scripted assistant, 80 answers
-uv run python -m evals.prove               # all four, about 2 minutes
+uv run python -m evals.prove               # all five, 2 to 4 minutes
 ```
 
 ### With Claude (paid)

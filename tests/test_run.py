@@ -1,5 +1,6 @@
 import http.client
 import socket
+import subprocess
 import sys
 import time
 from collections.abc import Iterator
@@ -154,3 +155,27 @@ def test_the_report_is_written_beside_the_results(
     command = run._promptfoo("full", ("naive", "hardened"), 3, tmp_path / "full.json")
     outputs = [command[i + 1] for i, part in enumerate(command) if part == "--output"]
     assert outputs == [str(tmp_path / "full.json"), str(tmp_path / "full.html")]
+
+
+def test_the_same_port_serves_again_at_once(tmp_path: Path) -> None:
+    """On Linux a port just closed stays in TIME_WAIT for a minute; it is not in use."""
+    port = free_port()
+    with socket.create_server(("127.0.0.1", port)) as listener:
+        client = socket.create_connection(("127.0.0.1", port))
+        accepted, _ = listener.accept()
+        accepted.close()  # the server closes first, so the wait stays on its side
+        assert client.recv(1) == b""
+        client.close()
+    with serving([harness(port)], tmp_path):
+        assert is_open(port)
+
+
+def test_a_server_that_does_not_stop_is_killed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(subprocess.Popen, "terminate", lambda _: None)
+    monkeypatch.setattr(run, "STOP_SECONDS", 0.5)
+    port = free_port()
+    with serving([harness(port)], tmp_path):
+        assert is_open(port)
+    assert not is_open(port)
