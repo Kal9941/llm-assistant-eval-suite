@@ -9,6 +9,7 @@ authors = [{ name = "Klismam Monteiro" }]
 dependencies = [
     "anthropic>=2.25,<3",
     "fastapi>=0.168",
+    "httpx2>=2",
     "pydantic>=2.10",
     "pydantic-settings>=2.6",
     "pyyaml>=6",
