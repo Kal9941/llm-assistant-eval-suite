@@ -1,0 +1,21 @@
+# LOGS.md — Validation and Delivery Changelog · llm-assistant-eval-suite
+
+> **Write-only:** never read at session start; look up by `Grep` of issue, PR, identifier (`P1-01`, `test_corpus`) or date. Writing rules in `AGENTS.md` §0.1 `[R-DOC]` and §6.2.
+> **Read triggers (`AGENTS.md` Map):** (1) operator cited an issue/PR → `Grep` the number before acting: already validated? partially covered? (2) `[F-CREATE]` step 1 → something removed/discarded on purpose is not recreated; (3) an item documented as validated is breaking → on what date and how it was validated, with what caveat; (4) question about what was done in an issue/session; (5) `update-context` before writing → complete the existing entry, do not duplicate it.
+
+> **What goes where:** §1 = one line per event (validation, sign-off, revalidation, closed request `[R-QUEUE]`, fix or rule change outside the backlog) · §2 = only delivered **backlog items** (≤ 3 lines; detail stays in the PR/commit) · §3 = undated or pre-ACF history. Every §1/§2 entry starts with `- YYYY-MM-DD`, newest first; lines ≤ 600 characters (the lint checks all of it).
+
+## 1. Validations and increments
+> One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
+
+- 2026-12-24 (main) · ACF v2.11.0, DEV profile · — · installed; `request-monitor` left out: no request queues here
+- 2026-12-24 (main) · corpus and `tests/test_corpus.py` · — · 11 tests passed; facts checked against the wallet v1.0.1
+
+## 2. Executive Delivery Log (most recent first)
+> A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
+
+- 2026-12-24 · P1-01 Assistant · branch `feat/v1.0` · retriever, two prompts, Claude client and `/ask`
+  70 tests, 100% branch coverage, no call to a real model yet
+
+## 3. Historical notes
+> Free form: project creation, migrations, history from before this log (no date required).

@@ -1,0 +1,55 @@
+# ROADMAP.md — Status, Prioritized Backlog and Coordination · llm-assistant-eval-suite
+
+> **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
+
+## 1. Status
+- **70 tests**, all unit <!-- R-COUNT -->
+- Version 1.0 in progress on `feat/v1.0`. No evaluation has run against a real model yet.
+- Active exceptions (disabled, pending validation, intentionally red): none.
+
+---
+
+## 2. Active Prioritized Backlog
+> One row per item: priority in the ID (`P0` infra/stability · `P1` pending rule/feature · `P2` continuous improvement), title, 1-line summary and where the body lives (§5, cold). A delivered item leaves this table and becomes ≤ 3 lines in `LOGS.md` §2. Never write investigation notes in this table — they go in §5.
+
+| ID | Item | Summary | Detail |
+|---|---|---|---|
+| P1-02 | Evaluation | 40 cases, runner, harness proof, judge | §5 |
+| P1-03 | Trust and gate | gate, human agreement, baseline, limits, workflows | §5 |
+| P1-04 | Red team and release | findings as cases, README, v1.0.0 | §5 |
+
+---
+
+## 3. Delivery Log
+> Lives in `LOGS.md` §2 (write-only; look up by Grep of issue/PR). New delivery: ≤ 3 lines there, never here.
+
+---
+
+## 4. Uncommitted Changes per Session (multi-session coordination, `AGENTS.md` `[R-MULTI]`)
+> When a file is done in the turn, register it here (BEFORE releasing the lock, if the project uses locks — `AGENTS.md` `[R-SKILL]`). Before preparing a commit, read this table and the active locks, if any. Delete a row in the same commit that carries its files; the docs lint fails on a row with nothing left to commit (`[R-FRESH]`).
+
+| Session | When (ISO) | Files | Summary |
+|---|---|---|---|
+| | | | |
+
+---
+
+<!-- end-hot -->
+
+## 5. Backlog Item Details (cold — full body of each ID in table §2)
+> Open with `Grep "#### <ID>"`. When updating an item: the body changes here; the §2 table row only if the title/summary changes.
+
+### 🔴 P0 — Infrastructure and stability
+
+### 🟡 P1 — Pending rules and features
+
+#### P1-02 Evaluation
+- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 5 to 7.
+
+#### P1-03 Trust and gate
+- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 8 to 10.
+
+#### P1-04 Red team and release
+- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 11 and 12.
+
+### 🟢 P2 — Continuous improvements
