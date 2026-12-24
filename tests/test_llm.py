@@ -9,7 +9,15 @@ import httpx2
 import pytest
 from anthropic import AsyncAnthropic
 
-from assistant.llm import AnthropicLLM, CallLog, Draft, LLMError, LLMRefusal, LLMTimeout
+from assistant.llm import (
+    AnthropicLLM,
+    CallLog,
+    Draft,
+    LLMError,
+    LLMNoCredit,
+    LLMRefusal,
+    LLMTimeout,
+)
 from assistant.prompts import Prompt
 
 MODEL = "claude-haiku-5-5"
@@ -144,3 +152,9 @@ async def test_unusable_output_is_logged_too(tmp_path: Path) -> None:
     with pytest.raises(LLMRefusal):
         await llm(answering(message(text="", stop_reason="refusal")), path).complete(PROMPT)
     assert json.loads(path.read_text(encoding="utf-8"))["stop_reason"] == "refusal"
+
+
+async def test_lack_of_credit_has_its_own_error() -> None:
+    error = {"type": "error", "error": {"type": "billing_error", "message": "x"}}
+    with pytest.raises(LLMNoCredit):
+        await llm(answering(error, 402)).complete(PROMPT)

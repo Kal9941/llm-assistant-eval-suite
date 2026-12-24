@@ -94,9 +94,12 @@ def test_an_idle_connection_stays_open(tmp_path: Path) -> None:
         client.close()
 
 
+RESULTS = '{"results": {"results": []}}'
+
+
 def fake_promptfoo(monkeypatch: pytest.MonkeyPatch, code: int, *, writes: bool) -> None:
     def command(suite: str, labels: object, repeat: int, output: Path) -> list[str]:
-        script = f"open({str(output)!r}, 'w').write('{{}}');" if writes else ""
+        script = f"open({str(output)!r}, 'w').write({RESULTS!r});" if writes else ""
         return [sys.executable, "-c", f"{script}raise SystemExit({code})"]
 
     monkeypatch.setattr(run, "_promptfoo", command)
@@ -179,3 +182,24 @@ def test_a_server_that_does_not_stop_is_killed(
     with serving([harness(port)], tmp_path):
         assert is_open(port)
     assert not is_open(port)
+
+
+def test_a_paid_run_stops_before_the_servers_without_credit(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_promptfoo(monkeypatch, 0, writes=True)
+    monkeypatch.setattr(run, "require_credit", lambda: "NO API CREDIT")
+    arguments = ["run", "--suite", "smoke", "--output", str(tmp_path / "r.json")]
+    monkeypatch.setattr(sys, "argv", arguments)
+    assert run.main() == 2
+    assert "NO API CREDIT" in capsys.readouterr().err
+    assert not (tmp_path / "r.json").exists()
+
+
+def test_credit_that_ends_during_the_run_is_an_alarm(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_promptfoo(monkeypatch, 100, writes=True)
+    monkeypatch.setattr(run, "exhausted", lambda _: 7)
+    assert run_main(monkeypatch, tmp_path / "r.json", free_port()) == 2
+    assert "7 answers" in capsys.readouterr().err

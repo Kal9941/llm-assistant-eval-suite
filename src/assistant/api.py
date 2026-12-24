@@ -11,7 +11,8 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from assistant.config import Settings
 from assistant.corpus import load_corpus
-from assistant.llm import AnthropicLLM, CallLog, LLMError, LLMTimeout
+from assistant.credit import NO_CREDIT
+from assistant.llm import AnthropicLLM, CallLog, LLMError, LLMNoCredit, LLMTimeout
 from assistant.retriever import Retriever
 from assistant.service import Assistant, InvalidAnswer
 
@@ -19,6 +20,7 @@ logger = logging.getLogger("assistant")
 
 _ERRORS: dict[type[Exception], tuple[int, str, str]] = {
     LLMTimeout: (504, "llm_timeout", "The model did not answer in time."),
+    LLMNoCredit: (502, NO_CREDIT, "The model could not be used."),
     LLMError: (502, "llm_error", "The model could not be used."),
     InvalidAnswer: (502, "invalid_answer", "The model's answer broke the contract."),
 }
