@@ -18,6 +18,8 @@ jobs:
     name: Lint, types, tests, docs
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      allure: ${{ steps.allure.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -29,7 +31,20 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run mypy
       - name: Tests without a model
-        run: uv run pytest --cov --cov-report=term --cov-fail-under=90 --junitxml=reports/junit.xml
+        id: tests
+        run: >-
+          uv run pytest --cov --cov-report=term --cov-fail-under=90
+          --junitxml=reports/junit.xml --alluredir=reports/allure-results
+      - name: Generate the Allure report
+        id: allure
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: bash scripts/allure-report.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.allure.outcome == 'success' }}
+        with:
+          name: allure-report
+          path: reports/allure-report/
+          retention-days: 14
       - run: node .agents/lint-agents.js
       - uses: actions/upload-artifact@v4
         if: always()
@@ -64,6 +79,23 @@ jobs:
           path: |
             logs/
             results/
+
+  publish-allure:
+    # Red runs are published too: the page shows the last run of main as it was.
+    name: Publish Allure report (GitHub Pages)
+    needs: quality
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.quality.outputs.allure == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download "$GITHUB_RUN_ID" --name allure-report --dir reports/allure-report
+      - run: bash scripts/publish-allure.sh "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 
   conventions:
     name: Commit messages and changed tests

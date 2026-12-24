@@ -8,6 +8,8 @@
 
 > **284 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
+[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
+
 **First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate: the baseline is v0.4.
 
 ---
@@ -39,6 +41,7 @@ Each tool below runs in this repository. The last column names one file to open 
 | 🌐 **API** | FastAPI and Pydantic | an invalid question calls no model; errors say nothing about the inside | [`test_api.py`](tests/test_api.py) |
 | 🧪 **Tests** | pytest, httpx2 `MockTransport` | timeouts, refusals and the end of the credit, without a network or a cost | [`test_credit.py`](tests/test_credit.py) |
 | ✅ **Quality** | ruff, mypy `--strict`, coverage by branch, uv | types and style checked on every pull request | [`pyproject.toml`](pyproject.toml) |
+| 📊 **Report** | Allure, published on GitHub Pages | every test of the last run of `main`, with the trend of the runs before it | [`allure-report.sh`](scripts/allure-report.sh) |
 | 🔄 **CI** | GitHub Actions | the evaluation is proved again on every pull request, without a key | [`ci.yml`](.github/workflows/ci.yml) |
 
 ---
@@ -71,6 +74,7 @@ evals/
 ├── record.py      keeps a real run in docs/runs, with its cost
 └── human_grades.py  blind comparison of the judge with a person
 tests/             pytest: no model, no internet
+scripts/           Allure report: generation and publication
 docs/              results and recorded runs · design and plan
 ```
 
@@ -190,6 +194,9 @@ Before it starts, a paid run sends one question of one token to see that the key
 | Lint, types, tests, docs | a ruff finding, a type error, a failing test, branch coverage below 90%, a broken agent-docs structure |
 | Proof of the evaluation, no model | a scripted assistant that does not get the verdict it deserves |
 | Commit messages and changed tests (pull requests) | a commit message or pull request text that breaks the project's rules |
+| Allure report (on `main`) | publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); every pull request keeps its own report as an artifact |
+
+The Allure report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
 
 Evaluations against Claude on pull requests arrive in v0.5, once the limits exist.
 

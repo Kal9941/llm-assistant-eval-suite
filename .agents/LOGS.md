@@ -8,6 +8,8 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-24 (main) · Allure report · `feat/allure-report` · 284 tests in the report; publication and trend proved against a throwaway local repository
+- 2026-12-24 (main) · v0.3 merged · PR #3 · CI green
 - 2026-12-24 (main) · independent review of `feat/first-real-runs` · — · 3 important, 6 minor; fixed: credit text with any status, wrong logs or incomplete runs refused, two README claims, an unknown price that hid the alarm
 - 2026-12-24 (main) · GitHub description and 14 topics · — · filled at the operator's request
 - 2026-12-24 (main) · first real runs, smoke and full · — · smoke 15/15; full naive 37/40, hardened 39/40; US$ 0.28 in all
