@@ -1,6 +1,6 @@
 [project]
 name = "llm-assistant-eval-suite"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evaluation suite for an LLM support assistant: groundedness, refusals and prompt injection, gated in CI"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
