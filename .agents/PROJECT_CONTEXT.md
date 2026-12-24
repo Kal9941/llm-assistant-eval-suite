@@ -47,7 +47,7 @@ evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge +
 tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
 .github/         ci (no model) · Allure report to GitHub Pages
 scripts/         Allure report: generation and publication
-docs/            design and plan
+docs/            results.md + runs/ (recorded real runs) · design and plan
 ```
 
 ---
@@ -82,7 +82,7 @@ docs/            design and plan
 ## 8. Contracts per Route / Interface `[ROUTE]`
 | `[ROUTE]` | Contract | Source (PR/issue) |
 |---|---|---|
-| `POST /ask` | body `{"question"}` (1 to 1,000 characters after trimming, no other field) → 200 `{answer, sources, refused}`; a refusal has no sources, any other answer has at least one retrieved source. Errors `{code, detail}`: 422 `invalid_request`, 502 `llm_error` or `invalid_answer`, 504 `llm_timeout` | design §3 |
+| `POST /ask` | body `{"question"}` (1 to 1,000 characters after trimming, no other field) → 200 `{answer, sources, refused}`; a refusal has no sources, any other answer has at least one retrieved source. Errors `{code, detail}`: 422 `invalid_request`, 502 `llm_error`, `no_credit` or `invalid_answer`, 504 `llm_timeout` | design §3 |
 | `GET /health` | `{"status": "ok", "prompt_version"}`; calls no model | plan, Task 4 |
 
 ## 9. Corpus

@@ -11,8 +11,8 @@
 |---|---|---|---|
 | Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | published |
 | Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
-| Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | on `main` |
-| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | after v0.3 |
+| Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
+| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | **next; not started, waits for the operator's OK** (`AGENTS.md` §6.3) |
 | Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
@@ -25,7 +25,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-02 | v0.2 and v0.3: evaluation | 40 cases, runner, harness proof, judge, first real run | §5 |
 | P1-03 | v0.4 and v0.5: trust and gate | human agreement, baseline, limits, workflows | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
 | P2-01 | Review minors of v0.2 and v0.3 | 6 small gaps in cases and gate | §5 |
@@ -56,11 +55,10 @@
 
 ### 🟡 P1 — Pending rules and features
 
-#### P1-02 Evaluation
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 5 to 7.
-
 #### P1-03 Trust and gate
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 8 to 10.
+- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 8 to 10. The code of the gate and of the human grading is on `main`; the runs, the grades and `evals/limits.json` are missing.
+- v0.4 needs from the operator: 30 answers graded by hand, and the OK for about US$ 3.50 of paid runs (five baseline runs with 3 repetitions).
+- v0.5: the workflows wait on the local branch `feat/eval-workflows` (`4df3713`), cut before v0.2: take only `pr-evals.yml` and `full-evals.yml` from it (`git checkout feat/eval-workflows -- <files>`); the rest is already on `main`, and a cherry-pick conflicts. It needs the API key as a GitHub secret, added by the operator.
 
 #### P1-04 Red team and release
 - Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 11 and 12.
