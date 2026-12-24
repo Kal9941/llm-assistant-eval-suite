@@ -70,7 +70,7 @@ def test_first_server_is_stopped_when_the_second_cannot_start(
 def test_python_is_the_current_one() -> None:
     from evals.run import promptfoo_environment
 
-    env = promptfoo_environment("smoke", {"hardened": 9000}, stub_judge=True)
+    env = promptfoo_environment("smoke", {"hardened": 9000}, Path("logs"), stub_judge=True)
     assert env["PROMPTFOO_PYTHON"] == sys.executable
     assert env["EVAL_PORT_HARDENED"] == "9000"
     assert (env["EVAL_SUITE"], env["EVAL_JUDGE"]) == ("smoke", "stub")

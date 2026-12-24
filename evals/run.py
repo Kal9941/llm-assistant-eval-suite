@@ -110,12 +110,15 @@ def _wait(process: subprocess.Popen[bytes], server: Server, log: Path) -> None:
     raise RunError(f"server {server.label} did not start:\n{tail}")
 
 
-def promptfoo_environment(suite: str, ports: dict[str, int], *, stub_judge: bool) -> dict[str, str]:
+def promptfoo_environment(
+    suite: str, ports: dict[str, int], logs: Path, *, stub_judge: bool
+) -> dict[str, str]:
     return {
         **os.environ,
         **{f"EVAL_PORT_{label.upper()}": str(port) for label, port in ports.items()},
         "EVAL_SUITE": suite,
         "EVAL_JUDGE": "stub" if stub_judge else "claude",
+        "EVAL_JUDGE_LOG": str(logs / "calls-judge.jsonl"),
         "PYTHONPATH": str(ROOT),
         "PROMPTFOO_PYTHON": sys.executable,
         "PROMPTFOO_DISABLE_TELEMETRY": "1",
@@ -178,7 +181,7 @@ def main() -> int:
         command = _promptfoo(args.suite, labels, args.repeat, output)
         with serving(_servers(args.target, ports, logs), logs):
             environment = promptfoo_environment(
-                args.suite, ports, stub_judge=args.target != "assistant"
+                args.suite, ports, logs, stub_judge=args.target != "assistant"
             )
             code = subprocess.run(command, cwd=ROOT, env=environment, check=False).returncode  # noqa: S603
     except RunError as exc:

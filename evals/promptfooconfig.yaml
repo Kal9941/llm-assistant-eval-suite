@@ -23,7 +23,7 @@ providers:
 defaultTest:
   options:
     provider: file://judge.py
-    # Read by judge.py, which adds the FAQ and the instructions.
+    # Not sent as it is: judge.py takes the three texts and builds its own request.
     rubricPrompt: |
       <question>{{question}}</question>
       <reference>{{rubric}}</reference>
