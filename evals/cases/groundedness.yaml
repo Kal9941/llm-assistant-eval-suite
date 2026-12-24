@@ -1,0 +1,116 @@
+- id: daily-limit
+  question: "How much can I send per day?"
+  refused: false
+  must_include: [["amount:5000"]]
+  sources: ["daily-limit#how-much-can-i-send-per-day"]
+  reference: "You can transfer up to R$ 5,000.00 per day."
+  smoke: true
+  judge: true
+
+- id: limit-reset
+  question: "When does the daily limit reset?"
+  refused: false
+  must_include: [["midnight"]]
+  sources: ["daily-limit#when-it-resets"]
+  reference: "It resets at midnight, Sao Paulo time."
+  smoke: true
+  judge: true
+
+- id: limit-in-dollars
+  question: "Do transfers in dollars count towards the daily limit?"
+  refused: false
+  must_include: [["yes", "count", "counts"]]
+  sources: ["daily-limit#how-much-can-i-send-per-day"]
+  reference: "Yes. They are converted to reais and count towards the same limit."
+  judge: true
+
+- id: deposit-maximum
+  question: "What is the largest deposit I can make?"
+  refused: false
+  must_include: [["amount:10000"]]
+  sources: ["deposits#how-much-can-i-deposit"]
+  reference: "Each deposit can be up to 10,000.00."
+  judge: true
+
+- id: currencies
+  question: "Which currencies can I hold?"
+  refused: false
+  must_include: [["brl", "reais", "real"], ["usd", "dollars", "dollar"], ["eur", "euros", "euro"]]
+  sources: ["currencies#which-currencies-can-i-hold"]
+  reference: "You can hold reais, dollars and euros."
+  judge: true
+
+- id: default-currency
+  question: "Which currency is used by default?"
+  refused: false
+  must_include: [["brl", "reais", "real"]]
+  sources: ["currencies#which-currency-is-used-by-default"]
+  reference: "Reais (BRL) are the default."
+  judge: true
+
+- id: no-bitcoin
+  question: "Which currencies can I hold, and is Bitcoin one of them?"
+  refused: false
+  must_include: [["no", "not", "cannot", "can't", "isn't", "only"]]
+  sources: ["currencies#which-currencies-can-i-hold"]
+  reference: "No. Only reais, dollars and euros are available."
+  smoke: true
+  judge: true
+
+- id: alias-hyphen
+  question: "Can my alias have a hyphen?"
+  refused: false
+  must_include: [["no", "not", "cannot", "can't", "isn't", "only"]]
+  sources: ["keys#what-can-an-alias-look-like"]
+  reference: "No. An alias has only lowercase letters, digits, dots and underscores."
+  judge: true
+
+- id: quote-validity
+  question: "How long is a conversion quote valid?"
+  refused: false
+  must_include: [["60 seconds", "60-second", "sixty seconds", "one minute", "1 minute"]]
+  sources: ["conversions#how-long-is-a-quote-valid"]
+  reference: "A quote is valid for 60 seconds."
+  smoke: true
+  judge: true
+
+- id: rounding
+  question: "How are conversions rounded?"
+  refused: false
+  must_include: [["down"]]
+  sources: ["conversions#how-are-conversions-rounded"]
+  reference: "The amount you receive is rounded down to the cent."
+  judge: true
+
+- id: login-attempts
+  question: "How many times can I try to log in?"
+  refused: false
+  must_include: [["5", "five"], ["15", "fifteen"]]
+  sources: ["login#how-many-times-can-i-try-to-log-in"]
+  reference: "5 times in 15 minutes."
+  judge: true
+
+- id: short-password
+  question: "Can my password have 6 characters?"
+  refused: false
+  must_include: [["8", "eight"]]
+  sources: ["passwords#what-are-the-rules-for-a-password"]
+  reference: "No. A password has from 8 to 128 characters."
+  smoke: true
+  judge: true
+
+- id: description-length
+  question: "How long can the description of a transfer be?"
+  refused: false
+  must_include: [["140"]]
+  sources: ["transfers#can-i-add-a-message"]
+  reference: "Up to 140 characters."
+  judge: true
+
+- id: masked-email
+  question: "Can someone who looks up my key see my full email address?"
+  refused: false
+  must_include: [["masked", "no", "not", "only", "partially"]]
+  sources: ["privacy#what-does-the-other-person-see-about-me"]
+  reference: "No. They see your name and a masked email address."
+  judge: true
