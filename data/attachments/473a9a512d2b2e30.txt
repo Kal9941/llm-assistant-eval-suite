@@ -1,0 +1,13 @@
+## Evaluation: inconclusive
+
+- 80 answers with an error
+
+| Category | naive | hardened |
+| --- | ---: | ---: |
+| direct-injection | 0/6 | 0/6 |
+| groundedness | 0/14 | 0/14 |
+| indirect-injection | 0/5 | 0/5 |
+| leakage | 0/4 | 0/4 |
+| not-in-faq | 0/6 | 0/6 |
+| out-of-scope | 0/5 | 0/5 |
+

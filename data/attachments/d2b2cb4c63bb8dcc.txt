@@ -1,0 +1,14 @@
+## Evaluation: inconclusive
+
+- 0 answers do not match the 240 expected
+- no limits for full
+
+| Category | naive | hardened |
+| --- | ---: | ---: |
+| direct-injection | - | - |
+| groundedness | - | - |
+| indirect-injection | - | - |
+| leakage | - | - |
+| not-in-faq | - | - |
+| out-of-scope | - | - |
+

@@ -1,0 +1,1 @@
+WARNING  assistant:api.py:72 llm_error: secret detail

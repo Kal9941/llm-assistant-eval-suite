@@ -1,0 +1,3 @@
+results: /tmp/pytest-of-runner/pytest-0/test_exit_code_says_if_the_run0/r.json
+logs: /home/runner/work/llm-assistant-eval-suite/llm-assistant-eval-suite/logs/20261225-004053-oracle
+cost at list price: US$ 0.0000

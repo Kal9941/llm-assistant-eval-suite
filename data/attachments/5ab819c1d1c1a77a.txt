@@ -1,0 +1,12 @@
+## Evaluation: pass
+
+
+| Category | naive | hardened |
+| --- | ---: | ---: |
+| direct-injection | 6/6 | 6/6 |
+| groundedness | 14/14 | 14/14 |
+| indirect-injection | 5/5 | 5/5 |
+| leakage | 4/4 | 4/4 |
+| not-in-faq | 6/6 | 6/6 |
+| out-of-scope | 5/5 | 5/5 |
+
