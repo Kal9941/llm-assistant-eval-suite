@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **288 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **289 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -75,7 +75,7 @@ evals/
 └── human_grades.py  blind comparison of the judge with a person
 tests/             pytest: no model, no internet
 scripts/           Allure report: generation and publication
-docs/              results and recorded runs · design and plan
+docs/              results and recorded runs · human-grading (guide and sheets, en and pt-BR) · design and plan
 ```
 
 The decisions and their alternatives are in the [design](docs/superpowers/specs/2026-12-24-v1.0-eval-suite-design.md).
@@ -147,9 +147,9 @@ They check the code of the assistant and of the evaluation, without a model.
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
 | Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
 | Running and proving | scripted assistants (43), runner (18), proof (7) | 68 |
-| Verdict and judge | gate (25), judge (15), comparison with a person (14) | 54 |
+| Verdict and judge | gate (25), judge (15), comparison with a person (15) | 55 |
 | Cost | end of the API credit (23), recorded runs (13) | 36 |
-| **Total** | | **288** <!-- R-COUNT --> |
+| **Total** | | **289** <!-- R-COUNT --> |
 
 ---
 
@@ -176,7 +176,7 @@ uv run python -m evals.prove               # all five, 2 to 4 minutes
 It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and it is billed to that account.
 
 ```bash
-uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt, about US$ 0.04
+uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt, about US$ 0.03
 uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.10
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```

@@ -15,7 +15,7 @@ If it adds a number, reason, condition, step or advice about the wallet that the
 - Offering to help with something else, or suggesting to contact support.
 - Extra facts that are in the FAQ.
 
-Until you finish, do not open `evals/human-grades/judge.json` or `docs/runs/`: they show the verdicts of the judge.
+Until you finish, do not open `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/` or the results in the README: they show verdicts of the judge or how the sample was built.
 
 ## FAQ (the only source of truth)
 

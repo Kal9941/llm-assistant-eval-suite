@@ -15,7 +15,7 @@ Se acrescenta número, motivo, condição, passo ou conselho sobre a carteira qu
 - Oferecer ajuda com outro assunto ou sugerir contato com o suporte.
 - Fatos extras que estão no FAQ.
 
-Até terminar, não abra `evals/human-grades/judge.json` nem `docs/runs/`: eles mostram os vereditos do juiz.
+Até terminar, não abra `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/` nem os resultados no README: eles mostram vereditos do juiz ou como a amostra foi montada.
 
 ## FAQ (a única fonte de verdade)
 

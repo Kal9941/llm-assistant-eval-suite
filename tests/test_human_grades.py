@@ -148,9 +148,12 @@ def test_sample_then_compare(
     assert "15 of 30 agree (50%)" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize(("failures", "paid"), [(6, 9), (20, 7)])
 def test_only_the_handwritten_answers_in_the_sheet_are_paid_for(
-    monkeypatch: pytest.MonkeyPatch, folder: Path
+    monkeypatch: pytest.MonkeyPatch, folder: Path, failures: int, paid: int
 ) -> None:
+    run = results(*(row(i, i >= failures) for i in range(60)))
+    (folder / "run.json").write_text(json.dumps(run), encoding="utf-8")
     asked: list[str] = []
 
     def judge(_: object, texts: dict[str, Any]) -> dict[str, Any]:
@@ -160,7 +163,7 @@ def test_only_the_handwritten_answers_in_the_sheet_are_paid_for(
     monkeypatch.setattr(human_grades, "judge", judge)
     assert command(monkeypatch, "sample", str(folder / "run.json")) == 0
     sheet = (folder / "sheet.csv").read_text(encoding="utf-8-sig")
-    assert len(asked) == 9
+    assert len(asked) == paid
     assert all(answer in sheet for answer in asked)
 
 

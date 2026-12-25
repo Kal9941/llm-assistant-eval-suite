@@ -8,6 +8,7 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-24 (main) · independent review of `feat/trust-baseline` · — · 2 important, 5 minor, all fixed: files the grader must not open, stale smoke cost, cap of real failures untested by the command
 - 2026-12-24 (main) · rule: a request to commit covers push, PR and merge on green CI (`AGENTS.md` §6.3) · — · operator's decision
 - 2026-12-24 (main) · grading sheet, guide and pt-BR translation in `docs/human-grading/` · — · 8 real failures, 7 handwritten, 15 approved; translation checked by an independent reviewer, 6 findings fixed
 - 2026-12-24 (main) · five baseline runs of v0.4 · — · 1,200 answers, none lost, US$ 1.43; naive 544/600, hardened 594/600
