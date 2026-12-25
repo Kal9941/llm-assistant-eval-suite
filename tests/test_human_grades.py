@@ -47,6 +47,14 @@ def test_sample_is_balanced_and_filled_with_handwritten_answers() -> None:
     assert sum(r.answer.startswith("bad") for r in rows) == 9
 
 
+def test_real_failures_leave_room_for_handwritten_ones() -> None:
+    run = results(*(row(i, i >= 20) for i in range(60)))
+    rows = sample([run], BAD)
+    assert len(rows) == 30
+    assert sum(r.answer.startswith("bad") for r in rows) == 7
+    assert sum(not r.judge and r.answer.startswith("answer") for r in rows) == 8
+
+
 def test_sample_is_reproducible_and_mixed() -> None:
     assert sample([RUN], BAD) == sample([RUN], BAD)
     verdicts = [r.judge for r in sample([RUN], BAD)]
@@ -138,6 +146,25 @@ def test_sample_then_compare(
     sheet.write_text("\n".join(filled), encoding="utf-8-sig")
     assert command(monkeypatch, "compare") == 0
     assert "15 of 30 agree (50%)" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("failures", "paid"), [(6, 9), (20, 7)])
+def test_only_the_handwritten_answers_in_the_sheet_are_paid_for(
+    monkeypatch: pytest.MonkeyPatch, folder: Path, failures: int, paid: int
+) -> None:
+    run = results(*(row(i, i >= failures) for i in range(60)))
+    (folder / "run.json").write_text(json.dumps(run), encoding="utf-8")
+    asked: list[str] = []
+
+    def judge(_: object, texts: dict[str, Any]) -> dict[str, Any]:
+        asked.append(texts["output"]["answer"])
+        return {"output": json.dumps({"pass": False, "score": 0, "reason": "invented"})}
+
+    monkeypatch.setattr(human_grades, "judge", judge)
+    assert command(monkeypatch, "sample", str(folder / "run.json")) == 0
+    sheet = (folder / "sheet.csv").read_text(encoding="utf-8-sig")
+    assert len(asked) == paid
+    assert all(answer in sheet for answer in asked)
 
 
 def test_a_sheet_being_graded_is_never_overwritten(

@@ -26,6 +26,7 @@ FOLDER = Path(__file__).with_name("human-grades")
 SHEET, KEY = FOLDER / "sheet.csv", FOLDER / "judge.json"
 SEED = 20261224
 HALF = 15
+REAL = 8  # most real failures look alike: handwritten ones bring other kinds of mistake
 _YES, _NO = {"y", "yes", "s", "sim"}, {"n", "no", "nao", "não"}
 
 
@@ -50,18 +51,22 @@ class Agreement:
 
 
 def sample(runs: Sequence[dict[str, Any]], handwritten: Sequence[Graded]) -> list[Graded]:
-    """Up to 15 answers the judge failed, filled with handwritten ones, and 15 it passed."""
-    judged = sorted(
-        {g for run in runs for r in run["results"]["results"] if (g := _judged(r))},
-        key=lambda g: (g.question, g.answer),
-    )
+    """Up to 8 answers the judge failed, handwritten ones to reach 15, and 15 it passed."""
+    judged = _all_judged(runs)
     chance = random.Random(SEED)  # noqa: S311 - a reproducible sample, not a secret
     chance.shuffle(judged)
-    failed = [g for g in judged if not g.judge][:HALF]
+    failed = [g for g in judged if not g.judge][:REAL]
     failed += handwritten[: HALF - len(failed)]
     rows = failed + [g for g in judged if g.judge][:HALF]
     chance.shuffle(rows)
     return rows
+
+
+def _all_judged(runs: Sequence[dict[str, Any]]) -> list[Graded]:
+    return sorted(
+        {g for run in runs for r in run["results"]["results"] if (g := _judged(r))},
+        key=lambda g: (g.question, g.answer),
+    )
 
 
 def _judged(row: dict[str, Any]) -> Graded | None:
@@ -108,10 +113,12 @@ def agreement(human: Mapping[int, bool], judge: Mapping[int, bool]) -> Agreement
     )
 
 
-def _grade_handwritten() -> list[Graded]:
+def _grade_handwritten(count: int) -> list[Graded]:
+    """Only the ones that enter the sheet: each one is a paid call."""
     client = Anthropic(timeout=60)
     graded = []
-    for question, reference, answer in load_handwritten():
+    chance = random.Random(SEED)  # noqa: S311 - a reproducible sample, not a secret
+    for question, reference, answer in chance.sample(load_handwritten(), count):
         texts = {"question": question, "rubric": reference, "output": {"answer": answer}}
         verdict = json.loads(judge(client, texts)["output"])
         if verdict["reason"].startswith(ERROR):
@@ -130,7 +137,8 @@ def main() -> int:
             print(f"error: {SHEET} exists; move it away first", file=sys.stderr)
             return 2
         runs = [json.loads(p.read_text(encoding="utf-8")) for p in args.results]
-        rows = sample(runs, _grade_handwritten())
+        failures = sum(not g.judge for g in _all_judged(runs))
+        rows = sample(runs, _grade_handwritten(HALF - min(REAL, failures)))
         write_sheet(SHEET, rows)
         key = {str(i): asdict(row) for i, row in enumerate(rows, 1)}
         KEY.write_text(json.dumps(key, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

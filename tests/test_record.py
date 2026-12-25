@@ -51,8 +51,19 @@ def run() -> dict[str, Any]:
 
 def test_cost_is_added_per_model(tmp_path: Path) -> None:
     calls = cost(write_logs(tmp_path / "l", hardened=2, judge=1))
-    assert calls["claude-haiku-5-5"] == {"calls": 2, "input": 2000, "output": 200, "usd": 0.0003}
-    assert calls["claude-sonnet-5-6"] == {"calls": 1, "input": 2000, "output": 50, "usd": 0.0045}
+    cache = {"cache_write": 0, "cache_read": 0}
+    haiku = {"calls": 2, "input": 2000, **cache, "output": 200, "usd": 0.0003}
+    sonnet = {"calls": 1, "input": 2000, **cache, "output": 50, "usd": 0.0045}
+    assert calls == {"claude-haiku-5-5": haiku, "claude-sonnet-5-6": sonnet}
+
+
+def test_cached_tokens_have_their_own_price(tmp_path: Path) -> None:
+    entry = json.loads(call("claude-sonnet-5-6", 1000, 100))
+    entry |= {"cache_write_tokens": 1000, "cache_read_tokens": 10_000}
+    (tmp_path / "calls-judge.jsonl").write_text(json.dumps(entry), encoding="utf-8")
+    total = cost(tmp_path)["claude-sonnet-5-6"]
+    assert (total["cache_write"], total["cache_read"]) == (1000, 10_000)
+    assert total["usd"] == pytest.approx(0.002 + 0.0025 + 0.001 + 0.001)
 
 
 def test_a_model_without_a_price_is_named(logs: Path) -> None:

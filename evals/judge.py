@@ -45,7 +45,14 @@ def judge(client: Anthropic, texts: dict[str, Any]) -> dict[str, Any]:
         response = client.messages.create(
             model=MODEL,
             max_tokens=8192,
-            system=_instructions(),
+            # The same for every answer, and most of the request: cached, it costs 5%.
+            system=[
+                {
+                    "type": "text",
+                    "text": _instructions(),
+                    "cache_control": {"type": "ephemeral"},
+                }
+            ],
             messages=[{"role": "user", "content": _request(texts)}],
             output_config={
                 "effort": "medium",
@@ -97,16 +104,27 @@ def _request(texts: dict[str, Any]) -> str:
 
 
 def _usage(response: Message) -> dict[str, int]:
-    prompt, completion = response.usage.input_tokens, response.usage.output_tokens
+    usage = response.usage
+    prompt = usage.input_tokens + sum(_cached(response))
+    completion = usage.output_tokens
     return {"prompt": prompt, "completion": completion, "total": prompt + completion}
+
+
+def _cached(response: Message) -> tuple[int, int]:
+    """Tokens written to the cache and read from it: ``input_tokens`` leaves both out."""
+    usage = response.usage
+    return usage.cache_creation_input_tokens or 0, usage.cache_read_input_tokens or 0
 
 
 def _log(response: Message) -> None:
     if path := os.environ.get("EVAL_JUDGE_LOG"):
+        cache_write, cache_read = _cached(response)
         entry = {
             "model": response.model,
             "stop_reason": response.stop_reason,
             "input_tokens": response.usage.input_tokens,
+            "cache_write_tokens": cache_write,
+            "cache_read_tokens": cache_read,
             "output_tokens": response.usage.output_tokens,
         }
         with Path(path).open("a", encoding="utf-8") as file:

@@ -47,4 +47,6 @@ uv run python -m evals.run --suite full --output results/full.json
 uv run python -m evals.record results/full.json logs/<folder of the run> docs/runs/<date>-<name>.json
 ```
 
+The date inside a file is in UTC, so it can be one day ahead of its name.
+
 A run with lost or missing answers, or the logs of another run, are refused.
