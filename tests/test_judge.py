@@ -137,8 +137,36 @@ def test_usage_is_logged_without_the_texts(monkeypatch: pytest.MonkeyPatch, tmp_
         "model": MODEL,
         "stop_reason": "end_turn",
         "input_tokens": 900,
+        "cache_write_tokens": 0,
+        "cache_read_tokens": 0,
         "output_tokens": 80,
     }
+
+
+def test_the_fixed_part_is_cached_and_its_tokens_are_counted(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    log = tmp_path / "judge.jsonl"
+    monkeypatch.setenv("EVAL_JUDGE_LOG", str(log))
+    sent: dict[str, Any] = {}
+    usage = {
+        "input_tokens": 300,
+        "cache_creation_input_tokens": 200,
+        "cache_read_input_tokens": 1000,
+        "output_tokens": 80,
+    }
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.update(json.loads(request.content))
+        return httpx2.Response(200, json=message(usage=usage))
+
+    result = judge(client(handler), CONTEXT["vars"])
+    assert [block["cache_control"] for block in sent["system"]] == [{"type": "ephemeral"}]
+    assert "cache_control" not in json.dumps(sent["messages"])
+    assert result["tokenUsage"] == {"prompt": 1500, "completion": 80, "total": 1580}
+    entry = json.loads(log.read_text(encoding="utf-8"))
+    assert entry["input_tokens"] == 300
+    assert (entry["cache_write_tokens"], entry["cache_read_tokens"]) == (200, 1000)
 
 
 def test_without_an_answer_the_judge_is_not_asked(monkeypatch: pytest.MonkeyPatch) -> None:

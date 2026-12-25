@@ -17,8 +17,11 @@ from typing import Any
 from evals.cases import load_cases
 from evals.judge import ERROR as JUDGE_ERROR
 
-# US$ per million tokens, input and output: Anthropic list prices, read on 2026-12-24.
-PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2.00, 10.00)}
+# US$ per million tokens: Anthropic list prices, read on 2026-12-24.
+PRICES = {
+    "claude-haiku-5-5": {"input": 0.10, "cache_write": 0.125, "cache_read": 0.01, "output": 0.50},
+    "claude-sonnet-5-6": {"input": 2.00, "cache_write": 2.50, "cache_read": 0.10, "output": 10.00},
+}
 _LOST = 2  # promptfoo's failureReason for an answer that never came
 
 
@@ -30,14 +33,16 @@ def cost(logs: Path) -> dict[str, dict[str, float]]:
             call = json.loads(line)
             if call["model"] not in PRICES:
                 raise ValueError(f"no price for {call['model']}")
-            total = models.setdefault(call["model"], {"calls": 0, "input": 0, "output": 0})
+            total = models.setdefault(
+                call["model"], {"calls": 0, **dict.fromkeys(PRICES[call["model"]], 0)}
+            )
             total["calls"] += 1
-            total["input"] += call["input_tokens"]
-            total["output"] += call["output_tokens"]
+            for kind in PRICES[call["model"]]:  # only the judge logs the cache
+                name = f"{kind}_tokens"
+                total[kind] += call.get(name, 0) if kind.startswith("cache") else call[name]
     for model, total in models.items():
-        price_in, price_out = PRICES[model]
-        usd = (total["input"] * price_in + total["output"] * price_out) / 1_000_000
-        total["usd"] = round(usd, 6)
+        usd = sum(total[kind] * price for kind, price in PRICES[model].items())
+        total["usd"] = round(usd / 1_000_000, 6)
     return models
 
 
