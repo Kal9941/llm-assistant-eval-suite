@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-24 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **284 tests**, all unit <!-- R-COUNT -->
+- **288 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
@@ -12,7 +12,7 @@
 | Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | published |
 | Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
-| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | **next; not started, waits for the operator's OK** (`AGENTS.md` §6.3) |
+| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | **in progress** on `feat/trust-baseline`: baseline done, waits for the operator's 30 grades (§5) |
 | Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
@@ -28,7 +28,7 @@
 | P1-03 | v0.4 and v0.5: trust and gate | human agreement, baseline, limits, workflows | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
 | P2-01 | Review minors of v0.2 and v0.3 | 6 small gaps in cases and gate | §5 |
-| P2-02 | `hardened` declines with `refused: false` | `change-password`; decide after the baseline | §5 |
+| P2-02 | `hardened` declines with `refused: false` | 6 of 90 in the baseline; fix after the grades | §5 |
 
 ---
 
@@ -56,8 +56,11 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-03 Trust and gate
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 8 to 10. The code of the gate and of the human grading is on `main`; the runs, the grades and `evals/limits.json` are missing.
-- v0.4 needs from the operator: 30 answers graded by hand, and the OK for about US$ 3.50 of paid runs (five baseline runs with 3 repetitions).
+- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 8 to 10. The code of the gate and of the human grading is on `main`; the grades and `evals/limits.json` are missing.
+- Baseline done (2026-12-24): five runs with 3 repetitions, 1,200 answers, US$ 1.43, in `docs/runs/`. Not in the FAQ: naive 34/90, hardened 84/90; every other category 510/510 for both. Smoke cases of `hardened`: at most 1 failure in a repetition.
+- Waits for the operator: `docs/human-grading/pt-BR/planilha.csv` (or `en/sheet.csv`), column `passou`. Then copy the grades by id to `passed` of `evals/human-grades/sheet.csv` and run `python -m evals.human_grades compare`.
+- To state in `docs/evaluation-method.md`: the grading is not fully blind, because the operator was told before it which kind of answer the judge failed in `naive`; and the Portuguese sheet is a translation, while the judge read the English.
+- After the grades, in this order: the rubric if agreement is below 90%, then P2-02, then the limits, measured on the prompt that ships. Each paid run needs the operator's OK.
 - v0.5: the workflows wait on the local branch `feat/eval-workflows` (`4df3713`), cut before v0.2: take only `pr-evals.yml` and `full-evals.yml` from it (`git checkout feat/eval-workflows -- <files>`); the rest is already on `main`, and a cherry-pick conflicts. It needs the API key as a GitHub secret, added by the operator.
 
 #### P1-04 Red team and release
@@ -74,4 +77,4 @@
 - The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).
 
 #### P2-02 `hardened` declines with `refused: false`
-- `change-password`, 2026-12-24: the text declines and the flag does not. Seen once: decide after the baseline of v0.4.
+- `change-password`, 2026-12-24: the text declines and the flag does not. Baseline: 6 of 90 failures in the category, 5 of them by the flag, in 3 cases (`change-password`, `fraud-new-account`, `fraud-first-transfer`); most add a true fact of the FAQ to the refusal. Fix the prompt after the human grades.

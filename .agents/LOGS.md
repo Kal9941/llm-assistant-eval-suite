@@ -8,6 +8,9 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-24 (main) · grading sheet, guide and pt-BR translation in `docs/human-grading/` · — · 8 real failures, 7 handwritten, 15 approved; translation checked by an independent reviewer, 6 findings fixed
+- 2026-12-24 (main) · five baseline runs of v0.4 · — · 1,200 answers, none lost, US$ 1.43; naive 544/600, hardened 594/600
+- 2026-12-24 (main) · `evals.judge` caches its fixed prompt · — · a full run with 3 repetitions costs US$ 0.29 instead of about 0.71
 - 2026-12-24 (main) · v0.3.0 published · — · on `e548d0b`, CI green; GitHub website field points to the Allure report
 - 2026-12-24 (main) · Allure report · PR #4 · live on GitHub Pages with 284 tests; review: 1 important (a failed report turned green tests red) and 3 minor, all fixed
 - 2026-12-24 (main) · v0.3 merged · PR #3 · CI green

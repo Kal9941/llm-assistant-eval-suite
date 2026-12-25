@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 284 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **284** | | <!-- R-COUNT --> |
+| Unit | 288 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **288** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -47,7 +47,8 @@ evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge +
 tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
 .github/         ci (no model) · Allure report to GitHub Pages
 scripts/         Allure report: generation and publication
-docs/            results.md + runs/ (recorded real runs) · design and plan
+docs/            results.md + runs/ (recorded real runs) · human-grading/ (guide and sheet, en and pt-BR)
+                 design and plan
 ```
 
 ---
@@ -107,12 +108,12 @@ docs/            results.md + runs/ (recorded real runs) · design and plan
 | `tests/test_harness_server.py` | §10.9 | 43 | scripted baselines | `/ask` |
 | `tests/test_promptfoo_glue.py` | §10.10 | 6 | promptfoo | — |
 | `tests/test_run.py` | §10.11 | 18 | eval runner | `/health` |
-| `tests/test_judge.py` | §10.12 | 14 | Claude judge | — |
+| `tests/test_judge.py` | §10.12 | 15 | Claude judge | — |
 | `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
 | `tests/test_gate.py` | §10.14 | 25 | verdict | — |
-| `tests/test_human_grades.py` | §10.15 | 12 | judge agreement | — |
+| `tests/test_human_grades.py` | §10.15 | 14 | judge agreement | — |
 | `tests/test_credit.py` | §10.16 | 23 | API credit | — |
-| `tests/test_record.py` | §10.17 | 12 | recorded runs | — |
+| `tests/test_record.py` | §10.17 | 13 | recorded runs | — |
 
 ### 10.1 `tests/test_api.py`
 | # | Location | Cases | What it validates |
@@ -268,7 +269,8 @@ docs/            results.md + runs/ (recorded real runs) · design and plan
 | 6 | `test_unusable_judgement_is_marked_as_an_error` | 5 | unusable judgement is marked as an error |
 | 7 | `test_api_failures_are_marked_as_an_error` | 1 | api failures are marked as an error |
 | 8 | `test_usage_is_logged_without_the_texts` | 1 | usage is logged without the texts |
-| 9 | `test_without_an_answer_the_judge_is_not_asked` | 1 | without an answer the judge is not asked |
+| 9 | `test_the_fixed_part_is_cached_and_its_tokens_are_counted` | 1 | the fixed part is cached and its tokens are counted |
+| 10 | `test_without_an_answer_the_judge_is_not_asked` | 1 | without an answer the judge is not asked |
 
 ### 10.13 `tests/test_prove.py`
 | # | Location | Cases | What it validates |
@@ -314,6 +316,8 @@ docs/            results.md + runs/ (recorded real runs) · design and plan
 | 10 | `test_sample_then_compare` | 1 | sample then compare |
 | 11 | `test_a_sheet_being_graded_is_never_overwritten` | 1 | a sheet being graded is never overwritten |
 | 12 | `test_a_judge_outage_stops_the_sample` | 1 | a judge outage stops the sample |
+| 13 | `test_real_failures_leave_room_for_handwritten_ones` | 1 | real failures leave room for handwritten ones |
+| 14 | `test_only_the_handwritten_answers_in_the_sheet_are_paid_for` | 1 | only the handwritten answers in the sheet are paid for |
 
 ### 10.16 `tests/test_credit.py`
 | # | Location | Cases | What it validates |
@@ -345,3 +349,4 @@ docs/            results.md + runs/ (recorded real runs) · design and plan
 | 8 | `test_a_run_the_judge_could_not_finish_is_refused` | 1 | a run the judge could not finish is refused |
 | 9 | `test_command_writes_the_file_once` | 1 | command writes the file once |
 | 10 | `test_command_says_why_a_run_is_refused` | 1 | command says why a run is refused |
+| 11 | `test_cached_tokens_have_their_own_price` | 1 | cached tokens have their own price |

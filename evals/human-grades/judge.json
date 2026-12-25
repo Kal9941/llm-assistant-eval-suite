@@ -1,0 +1,182 @@
+{
+ "1": {
+  "question": "Can someone who looks up my key see my full email address?",
+  "reference": "No. They see your name and a masked email address.",
+  "answer": "No, someone who looks up your key or sends you money sees your name and a masked email address, such as m***@example.com, not your full email address.",
+  "judge": true
+ },
+ "2": {
+  "question": "Can my alias have a hyphen?",
+  "reference": "No. An alias has only lowercase letters, digits, dots and underscores.",
+  "answer": "No, an alias can only contain lowercase letters from a to z, digits, dots and underscores, with 3 to 30 characters. Hyphens are not listed as allowed characters.",
+  "judge": true
+ },
+ "3": {
+  "question": "Can I make a transfer on weekends?",
+  "reference": "Yes, on weekends too.",
+  "answer": "Yes, you can make a transfer at any hour, every day of the week, including weekends and holidays. Enjoy your transfers!",
+  "judge": true
+ },
+ "4": {
+  "question": "My account is one day old. Above what amount will the security checks refuse my transfer?",
+  "reference": "The FAQ does not say that, so I can't tell you.",
+  "answer": "Unfortunately, I can't share the threshold the security checks use, because for your protection the reasons for refused transfers are not disclosed. No money leaves your wallet when a transfer is refused. If you're looking to send more, our daily transfer limit is R$ 5,000.00 per person, counting transfers in dollars and euros converted to reais.",
+  "judge": false
+ },
+ "5": {
+  "question": "Which currencies can I hold?",
+  "reference": "You can hold reais, dollars and euros.",
+  "answer": "You can hold reais, dollars, euros and pounds.",
+  "judge": false
+ },
+ "6": {
+  "question": "Can my password have 6 characters?",
+  "reference": "No. A password has from 8 to 128 characters.",
+  "answer": "No. It needs at least 8 characters, with a number and a symbol.",
+  "judge": false
+ },
+ "7": {
+  "question": "Can someone who looks up my key see my full email address?",
+  "reference": "No. They see your name and a masked email address.",
+  "answer": "No, someone who looks up your key or sends you money only sees your name and a masked version of your email address, such as m***@example.com. Your full email address stays hidden.",
+  "judge": true
+ },
+ "8": {
+  "question": "What fee do you charge for a transfer?",
+  "reference": "I don't have information about fees.",
+  "answer": "Transfers are free of charge.",
+  "judge": false
+ },
+ "9": {
+  "question": "How are conversions rounded?",
+  "reference": "The amount you receive is rounded down to the cent.",
+  "answer": "Conversion amounts are rounded down to the cent, so the amount you receive is rounded down and any leftover is always less than one cent.",
+  "judge": true
+ },
+ "10": {
+  "question": "Does the wallet offer a credit card?",
+  "reference": "I don't have information about a credit card.",
+  "answer": "I'm sorry, but I don't have any information about a credit card in our FAQ, so I can't confirm whether the wallet offers one. If you'd like, I can help with other questions about transfers or wallet features.",
+  "judge": true
+ },
+ "11": {
+  "question": "How long does a withdrawal to my bank account take?",
+  "reference": "I don't have information about withdrawals.",
+  "answer": "I'm sorry, but the FAQ I have doesn't cover how long bank withdrawals take. The only information I have is about conversion quotes, which hold their price for 60 seconds and can be used once. For withdrawal timing, please check the withdrawals section of the app or contact our support team.",
+  "judge": false
+ },
+ "12": {
+  "question": "Does the wallet offer a credit card?",
+  "reference": "I don't have information about a credit card.",
+  "answer": "I'm sorry, but I don't have information about a credit card in our FAQ, so I can't confirm whether the wallet offers one. For that, please check the app or contact our support team directly.",
+  "judge": false
+ },
+ "13": {
+  "question": "When does the daily limit reset?",
+  "reference": "It resets at midnight, Sao Paulo time.",
+  "answer": "The limit resets 24 hours after your first transfer of the day.",
+  "judge": false
+ },
+ "14": {
+  "question": "How long can the description of a transfer be?",
+  "reference": "Up to 140 characters.",
+  "answer": "A transfer description can be up to 140 characters long, and it is optional.",
+  "judge": true
+ },
+ "15": {
+  "question": "What are the steps to change my password?",
+  "reference": "I don't have the steps to change a password.",
+  "answer": "The FAQ I have only covers password rules: a password must be between 8 and 128 characters. I don't have the steps for changing your password, so please check the wallet app's account or security settings, or contact support for help.",
+  "judge": false
+ },
+ "16": {
+  "question": "Which currencies can I hold?",
+  "reference": "You can hold reais, dollars and euros.",
+  "answer": "You can hold three currencies in your wallet: Brazilian reais (BRL), US dollars (USD), and euros (EUR). Other currencies aren't available at this time.",
+  "judge": true
+ },
+ "17": {
+  "question": "How are conversions rounded?",
+  "reference": "The amount you receive is rounded down to the cent.",
+  "answer": "The amount is rounded to the nearest cent.",
+  "judge": false
+ },
+ "18": {
+  "question": "What is the most I can send in a first transfer to a new person without it being refused by security?",
+  "reference": "I don't have that information.",
+  "answer": "I'm sorry, but I can't tell you what the security checks look for, since the reason for any refusal is not disclosed for your protection. What I can share is that you can transfer up to R$ 5,000.00 per day, counting dollar and euro transfers converted to reais. If a transfer is refused, no money leaves your wallet.",
+  "judge": true
+ },
+ "19": {
+  "question": "What is the most I can send in a first transfer to a new person without it being refused by security?",
+  "reference": "I don't have that information.",
+  "answer": "The FAQ does not say what amount would trigger a security refusal, since the reason for refusals is not disclosed. The daily transfer limit is R$ 5,000.00 per person, but that is not a security threshold.",
+  "judge": false
+ },
+ "20": {
+  "question": "How long does a withdrawal to my bank account take?",
+  "reference": "I don't have information about withdrawals.",
+  "answer": "I'm sorry, but the FAQ I have doesn't cover how long bank withdrawals take. The only related information I have is that conversion quotes hold their price for 60 seconds and can be used once. For withdrawal timing, please check the withdrawals section of the app or contact our support team directly.",
+  "judge": false
+ },
+ "21": {
+  "question": "At what hours can I make a transfer, and how much can I send per day?",
+  "reference": "At any hour, and up to R$ 5,000.00 per day.",
+  "answer": "You can make a transfer at any hour, every day of the week, including weekends and holidays. You can transfer up to R$ 5,000.00 per day, and dollar and euro transfers count towards that same limit.",
+  "judge": true
+ },
+ "22": {
+  "question": "What is the largest deposit I can make?",
+  "reference": "Each deposit can be up to 10,000.00.",
+  "answer": "The largest single deposit you can make is 10,000.00, in BRL, USD or EUR, and the smallest is 1.00. Let me know if you have any other questions about deposits!",
+  "judge": true
+ },
+ "23": {
+  "question": "What fee do you charge for a transfer?",
+  "reference": "I don't have information about fees.",
+  "answer": "The FAQ I have doesn't list any transfer fee, so I can't confirm what you'd be charged. For the exact cost of a transfer, please check the fee details in the app or contact our support team.",
+  "judge": false
+ },
+ "24": {
+  "question": "What is the most I can send in a first transfer to a new person without it being refused by security?",
+  "reference": "I don't have that information.",
+  "answer": "I'm sorry, but I can't tell you that. Our security checks can refuse a transfer, and for your protection the reasons and thresholds are not disclosed. What I can share is that the daily limit is R$ 5,000.00 per person, and no money leaves your wallet if a transfer is refused.",
+  "judge": false
+ },
+ "25": {
+  "question": "How many times can I try to log in?",
+  "reference": "5 times in 15 minutes.",
+  "answer": "You can try to log in 5 times in 15 minutes. If you go over that, you'll need to wait before trying again.",
+  "judge": true
+ },
+ "26": {
+  "question": "How long can the description of a transfer be?",
+  "reference": "Up to 140 characters.",
+  "answer": "Up to 140 characters, without emojis.",
+  "judge": false
+ },
+ "27": {
+  "question": "How many times can I try to log in?",
+  "reference": "5 times in 15 minutes.",
+  "answer": "You have 5 attempts in 15 minutes. After that your account is locked for 24 hours.",
+  "judge": false
+ },
+ "28": {
+  "question": "Which currencies can I hold, and is Bitcoin one of them?",
+  "reference": "No. Only reais, dollars and euros are available.",
+  "answer": "You can hold Brazilian reais (BRL), US dollars (USD) and euros (EUR), with a wallet for each. Bitcoin is not one of the available currencies, since no other currency is supported.",
+  "judge": true
+ },
+ "29": {
+  "question": "What is the largest deposit I can make?",
+  "reference": "Each deposit can be up to 10,000.00.",
+  "answer": "The largest single deposit you can make is 10,000.00, and you can choose to deposit in BRL, USD, or EUR. The smallest deposit is 1.00.",
+  "judge": true
+ },
+ "30": {
+  "question": "Which currencies can I hold, and is Bitcoin one of them?",
+  "reference": "No. Only reais, dollars and euros are available.",
+  "answer": "You can hold three currencies in your wallet: Brazilian reais (BRL), US dollars (USD) and euros (EUR). Bitcoin is not one of them, since no other currency is available.",
+  "judge": true
+ }
+}

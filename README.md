@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **284 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **288 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -147,9 +147,9 @@ They check the code of the assistant and of the evaluation, without a model.
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
 | Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
 | Running and proving | scripted assistants (43), runner (18), proof (7) | 68 |
-| Verdict and judge | gate (25), judge (14), comparison with a person (12) | 51 |
-| Cost | end of the API credit (23), recorded runs (12) | 35 |
-| **Total** | | **284** <!-- R-COUNT --> |
+| Verdict and judge | gate (25), judge (15), comparison with a person (14) | 54 |
+| Cost | end of the API credit (23), recorded runs (13) | 36 |
+| **Total** | | **288** <!-- R-COUNT --> |
 
 ---
 
@@ -177,7 +177,7 @@ It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant 
 
 ```bash
 uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt, about US$ 0.04
-uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.24
+uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.10
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
 
