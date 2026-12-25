@@ -191,7 +191,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 ### 6.3 `pre-commit` (cold: read by the skill itself)
 - Environment flags required at commit time: none.
 - **Branches:** the main branch is `main` and changes only through a pull request. A large feature (several items or sessions) gets one feature branch that collects the work; everything else is a short branch and its PR at once. Names: `<type>/<short-name>`.
-- **Merge policy:** `auto-on-green` (operator, 2026-12-24): the agent merges when CI is green; a PR with no CI check waits for the operator. The push and the opening of a PR still need the operator's OK each time.
+- **Merge policy:** `auto-on-green` (operator, 2026-12-24): the agent merges when CI is green; a PR with no CI check waits for the operator. A request to commit covers the whole path, with no further question: commit, push, PR and merge when CI is green. The review before the PR still applies; tags, releases and paid runs still need their own OK.
   - Values: `auto-on-green` (the agent merges when CI is green; a PR with no CI check waits for the operator) · `manual` (the operator always merges) · the operator's own rule, in one sentence. Asked once, by `init-project-context`.
 - **Before a pull request** (operator, 2026-12-24), on top of the skill's own checks, in this order:
   1. **README checked against the code**, under `[R-README]` (§7): every count, command, path, link and roadmap line is verified by running or opening it, and what the PR changes is updated in the same PR. A result of a model appears only with its recorded run: date, models, repetitions, cost.
