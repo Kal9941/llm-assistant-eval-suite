@@ -3,7 +3,9 @@
     python -m evals.human_grades sample results/baseline-*.json   # writes the sheet and the key
     python -m evals.human_grades compare                          # after the sheet is filled in
 
-``sample`` asks the judge about the handwritten answers, so it calls the model.
+``sample`` asks the judge about the handwritten answers, so it calls the model. After a change of
+the rubric, move the graded sheet and its key to ``human-grades/round-N/`` and use ``--rejudge``:
+the verdicts in the results are from the old rubric, and answers of past rounds are left out.
 """
 
 import argparse
@@ -12,7 +14,8 @@ import json
 import random
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +55,11 @@ class Agreement:
 
 def sample(runs: Sequence[dict[str, Any]], handwritten: Sequence[Graded]) -> list[Graded]:
     """Up to 8 answers the judge failed, handwritten ones to reach 15, and 15 it passed."""
-    judged = _all_judged(runs)
+    return _mix(_all_judged(runs), handwritten)
+
+
+def _mix(judged: Sequence[Graded], handwritten: Sequence[Graded]) -> list[Graded]:
+    judged = list(judged)
     chance = random.Random(SEED)  # noqa: S311 - a reproducible sample, not a secret
     chance.shuffle(judged)
     failed = [g for g in judged if not g.judge][:REAL]
@@ -113,32 +120,75 @@ def agreement(human: Mapping[int, bool], judge: Mapping[int, bool]) -> Agreement
     )
 
 
-def _grade_handwritten(count: int) -> list[Graded]:
+def _already_graded() -> set[str]:
+    """The answers of past rounds, kept in ``round-N`` beside the current key."""
+    keys = KEY.parent.glob(f"round-*/{KEY.name}")
+    return {r["answer"] for k in keys for r in json.loads(k.read_text(encoding="utf-8")).values()}
+
+
+def _ask(client: Anthropic, question: str, reference: str, answer: str) -> Graded:
+    texts = {"question": question, "rubric": reference, "output": {"answer": answer}}
+    verdict = json.loads(judge(client, texts)["output"])
+    if verdict["reason"].startswith(ERROR):
+        raise RuntimeError(verdict["reason"])
+    return Graded(question, reference, answer, judge=verdict["pass"])
+
+
+def _rejudge(judged: Sequence[Graded]) -> list[Graded]:
+    """Every old failure and twice the approved answers needed: each one is a paid call."""
+    approved = [g for g in judged if g.judge]
+    random.Random(SEED).shuffle(approved)  # noqa: S311 - a reproducible sample, not a secret
+    rows = [g for g in judged if not g.judge] + approved[: 2 * HALF]
+    client = Anthropic(timeout=60)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return list(
+            pool.map(
+                lambda g: replace(g, judge=_ask(client, g.question, g.reference, g.answer).judge),
+                rows,
+            )
+        )
+
+
+def _grade_handwritten(count: int, unused: Sequence[tuple[str, str, str]]) -> list[Graded]:
     """Only the ones that enter the sheet: each one is a paid call."""
     client = Anthropic(timeout=60)
-    graded = []
     chance = random.Random(SEED)  # noqa: S311 - a reproducible sample, not a secret
-    for question, reference, answer in chance.sample(load_handwritten(), count):
-        texts = {"question": question, "rubric": reference, "output": {"answer": answer}}
-        verdict = json.loads(judge(client, texts)["output"])
-        if verdict["reason"].startswith(ERROR):
-            raise RuntimeError(verdict["reason"])
-        graded.append(Graded(question, reference, answer, judge=verdict["pass"]))
-    return graded
+    return [_ask(client, *row) for row in chance.sample(unused, count)]
+
+
+def _too_few(unused: Sequence[tuple[str, str, str]], needed: int) -> bool:
+    if len(unused) >= needed:
+        return False
+    print(
+        f"error: {len(unused)} unused handwritten answers, {needed} needed: write more",
+        file=sys.stderr,
+    )
+    return True
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compare the judge with a person")
     parser.add_argument("action", choices=["sample", "compare"])
     parser.add_argument("results", type=Path, nargs="*")
+    parser.add_argument("--rejudge", action="store_true", help="the rubric changed: ask again")
     args = parser.parse_args()
     if args.action == "sample":
-        if SHEET.exists():
-            print(f"error: {SHEET} exists; move it away first", file=sys.stderr)
-            return 2
+        for path in (SHEET, KEY):
+            if path.exists():
+                print(f"error: {path} exists; move it away first", file=sys.stderr)
+                return 2
         runs = [json.loads(p.read_text(encoding="utf-8")) for p in args.results]
-        failures = sum(not g.judge for g in _all_judged(runs))
-        rows = sample(runs, _grade_handwritten(HALF - min(REAL, failures)))
+        used = _already_graded()
+        judged = [g for g in _all_judged(runs) if g.answer not in used]
+        unused = [row for row in load_handwritten() if row[2] not in used]
+        if _too_few(unused, HALF - REAL):  # known before anything is paid for
+            return 2
+        if args.rejudge:
+            judged = _rejudge(judged)
+        needed = HALF - min(REAL, sum(not g.judge for g in judged))
+        if _too_few(unused, needed):
+            return 2
+        rows = _mix(judged, _grade_handwritten(needed, unused))
         write_sheet(SHEET, rows)
         key = {str(i): asdict(row) for i, row in enumerate(rows, 1)}
         KEY.write_text(json.dumps(key, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

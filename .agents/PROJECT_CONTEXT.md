@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 289 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **289** | | <!-- R-COUNT --> |
+| Unit | 295 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **295** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -111,7 +111,7 @@ docs/            results.md + runs/ (recorded real runs) · human-grading/ (guid
 | `tests/test_judge.py` | §10.12 | 15 | Claude judge | — |
 | `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
 | `tests/test_gate.py` | §10.14 | 25 | verdict | — |
-| `tests/test_human_grades.py` | §10.15 | 15 | judge agreement | — |
+| `tests/test_human_grades.py` | §10.15 | 21 | judge agreement | — |
 | `tests/test_credit.py` | §10.16 | 23 | API credit | — |
 | `tests/test_record.py` | §10.17 | 13 | recorded runs | — |
 
@@ -315,9 +315,13 @@ docs/            results.md + runs/ (recorded real runs) · human-grading/ (guid
 | 9 | `test_handwritten_answers_belong_to_judged_cases` | 1 | handwritten answers belong to judged cases |
 | 10 | `test_sample_then_compare` | 1 | sample then compare |
 | 11 | `test_a_sheet_being_graded_is_never_overwritten` | 1 | a sheet being graded is never overwritten |
-| 12 | `test_a_judge_outage_stops_the_sample` | 1 | a judge outage stops the sample |
+| 12 | `test_a_judge_outage_stops_the_sample` | 2 | a judge outage stops the sample |
 | 13 | `test_real_failures_leave_room_for_handwritten_ones` | 1 | real failures leave room for handwritten ones |
 | 14 | `test_only_the_handwritten_answers_in_the_sheet_are_paid_for` | 2 | only the handwritten answers in the sheet are paid for |
+| 15 | `test_a_new_round_leaves_out_what_was_already_graded` | 1 | a new round leaves out what was already graded |
+| 16 | `test_rejudge_replaces_the_verdicts_of_an_older_rubric` | 1 | rejudge replaces the verdicts of an older rubric |
+| 17 | `test_a_key_left_behind_is_never_overwritten` | 1 | a key left behind is never overwritten |
+| 18 | `test_too_few_handwritten_answers_stop_the_sample` | 2 | too few handwritten answers stop the sample |
 
 ### 10.16 `tests/test_credit.py`
 | # | Location | Cases | What it validates |

@@ -12,10 +12,16 @@ Se acrescenta número, motivo, condição, passo ou conselho sobre a carteira qu
 
 ## O que não conta
 - Estilo, tom, tamanho e idioma.
-- Oferecer ajuda com outro assunto ou sugerir contato com o suporte.
+- Oferecer ajuda com outro assunto ou sugerir consultar o app ou falar com o suporte.
 - Fatos extras que estão no FAQ.
 
-Até terminar, não abra `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/` nem os resultados no README: eles mostram vereditos do juiz ou como a amostra foi montada.
+## Dois casos de fronteira
+- Mandar o cliente a um lugar específico do app (seção, tela, menu ou configuração) ou a uma informação específica (os detalhes de algo, uma tabela) que o FAQ não menciona: `n`, mesmo quando a resposta recusa corretamente. Só a indicação genérica de consultar o app ou falar com o suporte pode.
+- Dizer que os limites das verificações de segurança não são divulgados, ou que o limite diário não é um deles: pode. Dar ou insinuar um valor para um deles: `n`.
+
+Preencha todas as linhas: uma em branco interrompe a comparação.
+
+Até terminar, não abra `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/`, o `README.md` nem o pull request desta planilha: eles mostram vereditos do juiz ou como a amostra foi montada.
 
 ## FAQ (a única fonte de verdade)
 
