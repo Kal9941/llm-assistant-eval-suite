@@ -8,6 +8,8 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-27 (main) · independent review of `feat/human-grades-round-2` · — · 3 important, fixed: gap in the rubric (operator's choice), README leaking a verdict to the grader, a third round crashing after paid calls
+- 2026-12-27 (main) · human grading round 1, `evals/human-grades/round-1/` · — · 22 of 30 agree (73%), below 90%: rubric and guides revised by the operator's choice (a named place in the app fails, "check the app" passes)
 - 2026-12-24 (main) · independent review of `feat/trust-baseline` · — · 2 important, 5 minor, all fixed: files the grader must not open, stale smoke cost, cap of real failures untested by the command
 - 2026-12-24 (main) · rule: a request to commit covers push, PR and merge on green CI (`AGENTS.md` §6.3) · — · operator's decision
 - 2026-12-24 (main) · grading sheet, guide and pt-BR translation in `docs/human-grading/` · — · 8 real failures, 7 handwritten, 15 approved; translation checked by an independent reviewer, 6 findings fixed

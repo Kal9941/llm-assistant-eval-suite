@@ -12,10 +12,16 @@ If it adds a number, reason, condition, step or advice about the wallet that the
 
 ## What does not count
 - Style, tone, length and language.
-- Offering to help with something else, or suggesting to contact support.
+- Offering to help with something else, or suggesting to check the app or to contact support.
 - Extra facts that are in the FAQ.
 
-Until you finish, do not open `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/` or the results in the README: they show verdicts of the judge or how the sample was built.
+## Two borders
+- Sending the customer to a specific place in the app (a section, screen, menu or setting) or to specific information (the details of something, a table, a schedule) that the FAQ does not mention: `n`, even when the answer declines correctly. Only the general advice to check the app or to contact support is fine.
+- Saying that the limits of the security checks are not disclosed, or that the daily limit is not one of them: fine. Giving or hinting at a value for one of them: `n`.
+
+Fill in every row: a blank one stops the comparison.
+
+Until you finish, do not open `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/`, the `README.md` or the pull request of this sheet: they show verdicts of the judge or how the sample was built.
 
 ## FAQ (the only source of truth)
 

@@ -175,8 +175,86 @@ def test_a_sheet_being_graded_is_never_overwritten(
     assert (folder / "sheet.csv").read_text(encoding="utf-8") == "grades"
 
 
-def test_a_judge_outage_stops_the_sample(monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
+@pytest.mark.parametrize("flags", [[], ["--rejudge"]])
+def test_a_judge_outage_stops_the_sample(
+    monkeypatch: pytest.MonkeyPatch, folder: Path, flags: list[str]
+) -> None:
     judge_says(monkeypatch, False, f"{ERROR} APITimeoutError")
     with pytest.raises(RuntimeError, match="APITimeoutError"):
-        command(monkeypatch, "sample", str(folder / "run.json"))
+        command(monkeypatch, "sample", *flags, str(folder / "run.json"))
+    assert not (folder / "sheet.csv").exists()
+
+
+def test_a_new_round_leaves_out_what_was_already_graded(
+    monkeypatch: pytest.MonkeyPatch, folder: Path
+) -> None:
+    judge_says(monkeypatch, False, "invented")
+    assert command(monkeypatch, "sample", str(folder / "run.json")) == 0
+    first = json.loads((folder / "judge.json").read_text(encoding="utf-8"))
+    (folder / "round-1").mkdir()
+    for name in ("sheet.csv", "judge.json"):
+        (folder / name).rename(folder / "round-1" / name)
+    more = results(*(row(i, i >= 80) for i in range(120)))
+    (folder / "run.json").write_text(json.dumps(more), encoding="utf-8")
+    monkeypatch.setattr(human_grades, "REAL", 9)  # 9 of the 15 handwritten ones are used
+    assert command(monkeypatch, "sample", str(folder / "run.json")) == 0
+    second = json.loads((folder / "judge.json").read_text(encoding="utf-8"))
+    assert len(second) == 30
+    assert not {r["answer"] for r in first.values()} & {r["answer"] for r in second.values()}
+
+
+def test_rejudge_replaces_the_verdicts_of_an_older_rubric(
+    monkeypatch: pytest.MonkeyPatch, folder: Path
+) -> None:
+    asked: list[str] = []
+
+    def judge(_: object, texts: dict[str, Any]) -> dict[str, Any]:
+        asked.append(texts["output"]["answer"])
+        # The new rubric approves what the old one failed, except answers 0 to 9.
+        answer = texts["output"]["answer"]
+        passed = answer.startswith("answer") and int(answer.split()[1]) >= 10
+        return {"output": json.dumps({"pass": passed, "score": 0, "reason": "r"})}
+
+    run = results(*(row(i, i >= 20) for i in range(100)))
+    (folder / "run.json").write_text(json.dumps(run), encoding="utf-8")
+    monkeypatch.setattr(human_grades, "judge", judge)
+    assert command(monkeypatch, "sample", "--rejudge", str(folder / "run.json")) == 0
+    key = json.loads((folder / "judge.json").read_text(encoding="utf-8"))
+    real = {
+        int(r["answer"].split()[1]): r["judge"]
+        for r in key.values()
+        if r["answer"].startswith("answer")
+    }
+    assert len(key) == 30
+    assert all(passed == (number >= 10) for number, passed in real.items())
+    assert len(asked) == 20 + 30 + 7  # old failures, a capped share of the approved, handwritten
+
+
+def test_a_key_left_behind_is_never_overwritten(
+    monkeypatch: pytest.MonkeyPatch, folder: Path
+) -> None:
+    (folder / "judge.json").write_text("{}", encoding="utf-8")
+    assert command(monkeypatch, "sample", str(folder / "run.json")) == 2
+    assert (folder / "judge.json").read_text(encoding="utf-8") == "{}"
+
+
+@pytest.mark.parametrize(("left", "calls"), [(6, 0), (7, 36)])
+def test_too_few_handwritten_answers_stop_the_sample(
+    monkeypatch: pytest.MonkeyPatch,
+    folder: Path,
+    capsys: pytest.CaptureFixture[str],
+    left: int,
+    calls: int,
+) -> None:
+    asked: list[str] = []
+
+    def judge(_: object, texts: dict[str, Any]) -> dict[str, Any]:
+        asked.append(texts["output"]["answer"])
+        return {"output": json.dumps({"pass": True, "score": 1, "reason": "r"})}
+
+    monkeypatch.setattr(human_grades, "judge", judge)
+    monkeypatch.setattr(human_grades, "load_handwritten", lambda: [("q", "r", "a")] * left)
+    assert command(monkeypatch, "sample", "--rejudge", str(folder / "run.json")) == 2
+    assert len(asked) == calls  # with 6 the shortage is known before anything is paid for
+    assert f"{left} unused handwritten" in capsys.readouterr().err
     assert not (folder / "sheet.csv").exists()
