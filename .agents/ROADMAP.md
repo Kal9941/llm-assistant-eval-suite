@@ -41,7 +41,7 @@
 
 | Session | When (ISO) | Files | Summary |
 |---|---|---|---|
-| | | | |
+| main | 2026-12-28 | `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md`, `docs/superpowers/plans/2026-12-28-v0.6-red-team.md`, `.agents/ROADMAP.md` | design and plan of v0.6; in progress on `feat/red-team` |
 
 ---
 
@@ -55,7 +55,8 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Red team and release
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 11 and 12.
+- v0.6: design `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md` (approved 2026-12-28) and plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md` (approved 2026-12-28; tasks 1 to 7 first, stop before the paid task 8).
+- v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 
