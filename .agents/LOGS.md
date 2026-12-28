@@ -8,7 +8,14 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
-- 2026-12-28 (main) · human grading round 2, `evals/human-grades/sheet.csv` · — · 27 of 30 agree (90%): judge too lenient 0, too strict 3, all on specific information the FAQ does not mention
+- 2026-12-28 (main) · proof of the gate, `docs/runs/2026-12-28-gate-{good,weakened}.json` · PR #12, #13 · good prompt 17/17 green, weakened 14/17 red (limit of 1 failure), US$ 0.05; #13 closed without merging
+- 2026-12-28 (main) · `pr-evals`, credit alarm · PR #13 · first attempt red with `NO API CREDIT` before any answer; the operator adjusted the account and the rerun worked
+- 2026-12-28 (main) · gate without a key, `pr-evals` · PR #12 · red in 21 s with the reason on the page, no cost
+- 2026-12-28 (main) · independent review of `feat/pr-gate` · PR #12 · 0 critical, 0 important, 10 minor; 9 fixed, 1 in P2-01
+- 2026-12-28 (main) · rule: `pr-evals` is approved in advance, no scheduled run (`AGENTS.md` §1.3) · — · operator's decision
+- 2026-12-28 (main) · v0.4.0 published · PR #11 · on `642f6bf`, CI green
+- 2026-12-28 (main) · `evals.run`, `test_two_runs_in_the_same_second_do_not_share_the_logs` · PR #11 · two paid runs mixed their call logs; one folder per run now
+- 2026-12-28 (main) · human grading round 2, `evals/human-grades/sheet.csv` · PR #8 · 27 of 30 agree (90%): judge too lenient 0, too strict 3, all on specific information the FAQ does not mention
 - 2026-12-27 (main) · independent review of `feat/human-grades-round-2` · — · 3 important, fixed: gap in the rubric (operator's choice), README leaking a verdict to the grader, a third round crashing after paid calls
 - 2026-12-27 (main) · human grading round 1, `evals/human-grades/round-1/` · — · 22 of 30 agree (73%), below 90%: rubric and guides revised by the operator's choice (a named place in the app fails, "check the app" passes)
 - 2026-12-24 (main) · independent review of `feat/trust-baseline` · — · 2 important, 5 minor, all fixed: files the grader must not open, stale smoke cost, cap of real failures untested by the command
@@ -33,9 +40,9 @@
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
 
-- 2026-12-28 · P1-03 (v0.4) Trust · branch `test/limits` · human agreement 73% then 90%, five baseline runs, `evals/limits.json`, `docs/evaluation-method.md`
+- 2026-12-28 · P1-03 (v0.4) Trust · PR #11 · human agreement 73% then 90%, five baseline runs, `evals/limits.json`, `docs/evaluation-method.md`
   naive 555/600, hardened 600/600, US$ 1.38; two runs discarded and repeated (shared log folder, one lost answer); 297 tests
-- 2026-12-28 · P2-02 `hardened` declines with `refused: false` · issue #9, branch `fix/hardened-refusal-flag` · two rules added to the prompt
+- 2026-12-28 · P2-02 `hardened` declines with `refused: false` · issue #9, PR #10 · two rules added to the prompt
   First wording rejected (`alias-hyphen` 3 of 6 failed), second kept: 240/240 in two full runs; four runs, US$ 1.11
 - 2026-12-24 · P1-02 Evaluation (v0.2 and v0.3) · PR #2 and #3 · 40 cases, runner, gate, Claude judge, scripted proof, recorded runs, credit alarm
   284 tests; first full run: naive 37/40, hardened 39/40, 1 repetition

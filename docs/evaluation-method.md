@@ -64,7 +64,7 @@ The last row shows what a smoke run does not see: a defect that appears in few a
 
 The last two lines are the honest measure. The old prompt showed a failure in 3 of its 5 runs, and the gate let 2 of them through: a defect that shows in few attempts often passes a single run. Those five runs were judged with the old rubric, but the one that fails does so by the exact check alone (3 wrong flags, limit of 1 failure).
 
-The gate is meant to catch a prompt that got clearly worse. So far that is proved only with scripted assistants; a real weakened prompt comes in v0.5. A rare defect needs many repetitions, or a person who reads the failures that the table shows even when the gate passes.
+The gate is meant to catch a prompt that got clearly worse. It is proved with scripted assistants and, on 2026-12-28, with [a real pull request](results.md#2026-12-28--the-gate-on-pull-requests) that put the simple prompt in place of the hardened one: 3 failures, limit of 1. A rare defect needs many repetitions, or a person who reads the failures that the table shows even when the gate passes.
 
 ## What the limits do not say
 

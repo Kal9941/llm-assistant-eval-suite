@@ -14,6 +14,8 @@
 
 **Baseline** (2026-12-28, five runs of 3 repetitions, same models, US$ 1.38): the simple prompt passed 555 of 600 answers and the hardened one 600 of 600. All 45 failures are questions that the FAQ does not answer. The [limits of the gate](docs/evaluation-method.md) come from these runs, with what they do not catch.
 
+**The gate blocks a weakened prompt** (2026-12-28, 17 smoke cases, 1 repetition, same models, US$ 0.05 for both runs): the hardened prompt passed 17 of 17 and [its pull request](https://github.com/Kal9941/llm-assistant-eval-suite/pull/12) is green; [another one](https://github.com/Kal9941/llm-assistant-eval-suite/pull/13), with the simple prompt in its place, passed 14 of 17 and is red, while lint and unit tests stayed green. [What this proves, and what it does not](docs/results.md#2026-12-28--the-gate-on-pull-requests).
+
 **A failure found and corrected:** in 5 of 600 answers of an earlier baseline (2026-12-24) the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
 
 ---
@@ -236,7 +238,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | Basic | **v0.2** ✅ | Evaluation harness: 40 cases, exact check, promptfoo runner, gate, proof with scripted assistants |
 | Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
 | Advanced | **v0.4** ✅ | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
-| Advanced | **v0.5** | Gate on pull requests, a full run on demand, a weakened prompt that must be caught |
+| Advanced | **v0.5** ✅ | Gate on pull requests, a full run on demand, a weakened prompt that was caught |
 | Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |
 | Complex | **v1.0** | Published results per category and prompt, failures found and corrected |
 

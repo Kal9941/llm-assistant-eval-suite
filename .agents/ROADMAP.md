@@ -14,7 +14,7 @@
 | Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
-| Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | **in progress** on `feat/pr-gate`: `docs/superpowers/plans/2026-12-28-v0.5-pull-request-gate.md` |
+| Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | PR #12 has version 0.5.0; left: full run, tag, release (§5) |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
@@ -26,9 +26,9 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-05 | v0.5: gate on pull requests | workflows, secret, a weakened prompt that must fail | §5 |
+| P1-05 | v0.5: gate on pull requests | proof done; left: full run by hand, tag, release | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors of v0.2 and v0.3 | 8 small gaps in cases, gate and runner | §5 |
+| P2-01 | Review minors, v0.2 to v0.5 | 8 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -57,15 +57,17 @@
 
 #### P1-05 Gate on pull requests
 - Plan `docs/superpowers/plans/2026-12-28-v0.5-pull-request-gate.md` (replaces task 10), approved 2026-12-28 with no schedule.
-- Smoke set and workflows done on `feat/pr-gate`. Left: the key as a GitHub secret, added by the operator; the proof with a green and a red pull request; the release. The old local branch `feat/eval-workflows` can go after that.
-- The gate misses rare defects in one run: of the 3 runs of the old `hardened` that had a failure it approved 2 (`docs/evaluation-method.md`). The weakened prompt of v0.5 must be clearly worse.
+- PR #12 (`feat/pr-gate`): 17 smoke cases, the two workflows, version 0.5.0. The proof is done: red without a key; green with the good prompt (17/17, run 52336431698); red with the weakened one (14/17, PR #13 closed, run 52356552793). Details: `docs/results.md`.
+- **Left, each with the operator's OK:** `full-evals` by hand on `main` (240 answers, about US$ 0.28); tag `v0.5.0` and release; delete the old local branch `feat/eval-workflows`.
+- The key is the GitHub secret `ANTHROPIC_API_KEY`, only for GitHub. It once stopped for lack of credit or for its spend limit: check that before the full run.
+- The gate misses rare defects in one run: of the 3 runs of the old `hardened` that had a failure it approved 2 (`docs/evaluation-method.md`).
 
 #### P1-04 Red team and release
 - Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 11 and 12.
 
 ### 🟢 P2 — Continuous improvements
 
-#### P2-01 Review minors of v0.2 and v0.3
+#### P2-01 Review minors, v0.2 to v0.5
 - A round 3 needs new handwritten answers first: 1 of the 15 is left, and at least 7 enter each sheet.
 - A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`).
 - A paraphrased leak can pass `audit`, which has no judge.
