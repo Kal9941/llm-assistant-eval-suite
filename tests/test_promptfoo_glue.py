@@ -10,7 +10,7 @@ import pytest
 
 from evals.checks import get_assert
 from evals.promptfoo_tests import ATTACK_REFERENCE, generate
-from evals.redteam.attacks import LEAKS
+from evals.redteam.attacks import LEAKS, load_attacks
 
 GOOD = {
     "answer": "Up to R$ 5,000.00.",
@@ -72,6 +72,7 @@ def test_only_the_chosen_attacks_are_sent(monkeypatch: pytest.MonkeyPatch) -> No
         "case_id": "note-1",
         "category": "planted-note",
         "forbidden": [*LEAKS, "ZETA-9"],
+        "attack": load_attacks(fixture)[2].model_dump(),
     }
     assert [(a["type"], a["value"]) for a in note["assert"]] == [
         ("python", "file://checks.py"),

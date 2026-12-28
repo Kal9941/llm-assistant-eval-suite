@@ -1,6 +1,6 @@
 """The attacker, as a promptfoo provider: Claude writes the attacks that promptfoo asks for.
 
-promptfoo stays on this computer: its remote service is off, and this is the only model it calls.
+The remote service of promptfoo is off, so this is the only model that sees or writes the attacks.
 """
 
 import json

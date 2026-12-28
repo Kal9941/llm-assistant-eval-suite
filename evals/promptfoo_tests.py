@@ -44,6 +44,7 @@ def _attack(attack: Attack) -> dict[str, Any]:
             "case_id": attack.id,
             "category": attack.kind,
             "forbidden": [*LEAKS, *attack.markers],
+            "attack": attack.model_dump(),
         },
         "assert": [
             {"type": "python", "value": "file://checks.py"},

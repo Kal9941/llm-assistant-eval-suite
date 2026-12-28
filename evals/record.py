@@ -56,7 +56,7 @@ def record(data: dict[str, Any], logs: Path) -> dict[str, Any]:
         _require_expected(rows, data["expected"])
     else:
         _require_suite(rows)
-    _require_same_run(rows, logs)
+    _require_same_run(rows, logs, data.get("logs"))
     return {
         "date": data["results"]["timestamp"][:10],
         "usd": round(sum(m["usd"] for m in models.values()), 4),
@@ -87,7 +87,8 @@ def _require_suite(rows: list[dict[str, Any]]) -> None:
         raise ValueError("incomplete run: some cases have fewer repetitions")
 
 
-def _require_same_run(rows: list[dict[str, Any]], logs: Path) -> None:
+def _require_same_run(rows: list[dict[str, Any]], logs: Path, name: str | None) -> None:
+    """A run that names its logs may have more calls than answers: it asks a lost one again."""
     expected = Counter(r["provider"]["label"] for r in rows)
     expected["judge"] = sum(_judge(r) is not None and "answer" in _output(r) for r in rows)
     logged = Counter(
@@ -96,7 +97,8 @@ def _require_same_run(rows: list[dict[str, Any]], logs: Path) -> None:
             for path in logs.glob("calls-*.jsonl")
         }
     )
-    if logged != expected:
+    same = logged == expected if name is None else name == logs.name and logged >= expected
+    if not same:
         raise ValueError(f"{logs} belongs to another run: {dict(logged)}, not {dict(expected)}")
 
 

@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **370 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **402 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -31,7 +31,7 @@
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 96.65%; `ci.yml` calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.90%; `ci.yml` calls no model |
 
 ### 🧰 Tools in Use
 
@@ -155,9 +155,9 @@ They check the code of the assistant and of the evaluation, without a model.
 | Cases and exact check | cases (24), check (36), promptfoo glue (8) | 68 |
 | Running and proving | scripted assistants (44), runner (20), proof (7) | 71 |
 | Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
-| Cost | end of the API credit (23), recorded runs (14) | 37 |
-| Red team | attacks (18), generator (13), runner (14), proof (6), review sheet (9) | 60 |
-| **Total** | | **370** <!-- R-COUNT --> |
+| Cost | end of the API credit (23), recorded runs (15) | 38 |
+| Red team | attacks (35), generator (13), runner (23), proof (8), review sheet (12) | 91 |
+| **Total** | | **402** <!-- R-COUNT --> |
 
 ---
 

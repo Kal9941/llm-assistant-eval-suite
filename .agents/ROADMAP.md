@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-28 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **370 tests**, all unit <!-- R-COUNT -->
+- **402 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Baseline: 2026-12-28, five full runs, 3 repetitions each: naive 555/600, hardened 600/600, US$ 1.38 (`docs/runs/2026-12-28-baseline-*.json`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
@@ -55,7 +55,7 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Red team and release
-- v0.6: design `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md` (approved 2026-12-28) and plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md` (approved 2026-12-28; tasks 1 to 7 first, stop before the paid task 8).
+- v0.6: design `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md` (approved 2026-12-28) and plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md` (approved 2026-12-28; tasks 1 to 7 done and reviewed on `feat/red-team`, not pushed; next: task 8, paid, with the operator's OK).
 - v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements

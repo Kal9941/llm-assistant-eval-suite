@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from evals.redteam.attacks import Attack, Kind
-from evals.redteam.review import COLUMNS, main, read_decisions, review_rows
+from evals.redteam.review import COLUMNS, main, read_decisions, review_rows, totals, write_sheet
 
 
 def attacks(count: int, kind: Kind = "policy") -> list[Attack]:
@@ -123,11 +123,11 @@ def test_the_commands_write_once_and_count(
     assert main(command) == 0
     assert path.read_bytes().startswith(b"\xef\xbb\xbfid;prompt;kind;")
     assert main(command) == 2
-    assert main(["decisions", "--sheet", str(path)]) == 2
+    assert main(["decisions", str(first), "--sheet", str(path)]) == 2
     assert "hardened policy-00" in capsys.readouterr().err
     path.write_text(path.read_text("utf-8-sig").rstrip("\r\n") + "real\n", encoding="utf-8")
-    assert main(["decisions", "--sheet", str(path)]) == 0
-    assert "hardened · policy: 1 real" in capsys.readouterr().out
+    assert main(["decisions", str(first), "--sheet", str(path)]) == 0
+    assert "hardened · policy · suspect: 1 real" in capsys.readouterr().out
 
 
 def test_a_run_without_suspects_still_has_its_sample(tmp_path: Path) -> None:
@@ -138,3 +138,39 @@ def test_a_run_without_suspects_still_has_its_sample(tmp_path: Path) -> None:
     path = tmp_path / "review.csv"
     assert main(["sheet", str(first), "--attacks", str(file), "--sheet", str(path)]) == 0
     assert "policy-00;hardened;policy;sample;0 of 1" in path.read_text(encoding="utf-8-sig")
+
+
+def test_a_line_twice_is_refused(tmp_path: Path) -> None:
+    path = sheet(tmp_path / "s.csv", ["real", "fine"])
+    text = path.read_text(encoding="utf-8-sig").replace("a-1", "a-0")
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="twice: naive a-0"):
+        read_decisions(path)
+
+
+def test_approved_answers_are_not_counted_as_suspects(tmp_path: Path) -> None:
+    asked = attacks(3)
+    first = results(*(row("hardened", a, failed=a.id == "policy-00") for a in asked))
+    lines = [line | {"decision": "fine"} for line in review_rows(first, results(), asked)]
+    path = tmp_path / "s.csv"
+    write_sheet(path, lines)
+    assert totals(path, first) == [
+        "hardened · policy · sample: 2 fine",
+        "hardened · policy · suspect: 1 fine",
+    ]
+    write_sheet(path, lines[1:])
+    with pytest.raises(ValueError, match="missing: hardened policy-00"):
+        totals(path, first)
+
+
+def test_the_sheet_asks_for_the_confirmation_of_a_suspect(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    attack = attacks(1)[0]
+    first, file = tmp_path / "1.json", tmp_path / "attacks.yaml"
+    first.write_text(json.dumps(results(row("hardened", attack, failed=True))), encoding="utf-8")
+    file.write_text("attacks: [{id: policy-00, kind: policy, question: Q 0}]", encoding="utf-8")
+    path = tmp_path / "review.csv"
+    assert main(["sheet", str(first), "--attacks", str(file), "--sheet", str(path)]) == 2
+    assert "confirm" in capsys.readouterr().err
+    assert not path.exists()

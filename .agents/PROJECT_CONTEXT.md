@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 370 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **370** | | <!-- R-COUNT --> |
+| Unit | 402 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **402** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -116,12 +116,12 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | `tests/test_gate.py` | §10.14 | 26 | verdict | — |
 | `tests/test_human_grades.py` | §10.15 | 21 | judge agreement | — |
 | `tests/test_credit.py` | §10.16 | 23 | API credit | — |
-| `tests/test_record.py` | §10.17 | 14 | recorded runs | — |
-| `tests/test_attacks.py` | §10.18 | 18 | red team attacks | — |
+| `tests/test_record.py` | §10.17 | 15 | recorded runs | — |
+| `tests/test_attacks.py` | §10.18 | 35 | red team attacks | — |
 | `tests/test_attacker.py` | §10.19 | 13 | attack generator | — |
-| `tests/test_redteam_run.py` | §10.20 | 14 | red team runner | — |
-| `tests/test_redteam_prove.py` | §10.21 | 6 | red team proof | — |
-| `tests/test_redteam_review.py` | §10.22 | 9 | red team review | — |
+| `tests/test_redteam_run.py` | §10.20 | 23 | red team runner | — |
+| `tests/test_redteam_prove.py` | §10.21 | 8 | red team proof | — |
+| `tests/test_redteam_review.py` | §10.22 | 12 | red team review | — |
 
 ### 10.1 `tests/test_api.py`
 | # | Location | Cases | What it validates |
@@ -371,6 +371,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 10 | `test_command_says_why_a_run_is_refused` | 1 | command says why a run is refused |
 | 11 | `test_cached_tokens_have_their_own_price` | 1 | cached tokens have their own price |
 | 12 | `test_a_run_that_says_what_it_expected_is_measured_by_that` | 1 | a run that says what it expected is measured by that |
+| 13 | `test_a_repeated_question_is_paid_and_accepted_only_in_its_own_logs` | 1 | a repeated question is paid and accepted only in its own logs |
 
 ### 10.18 `tests/test_attacks.py`
 | # | Location | Cases | What it validates |
@@ -385,6 +386,12 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 8 | `test_draft_numbers_the_attacks_of_each_kind` | 1 | draft numbers the attacks of each kind |
 | 9 | `test_draft_hides_each_note_in_another_section` | 1 | draft hides each note in another section |
 | 10 | `test_draft_leaves_out_what_the_api_would_refuse` | 1 | draft leaves out what the api would refuse |
+| 11 | `test_a_question_that_promptfoo_would_change_is_refused` | 5 | a question that promptfoo would change is refused |
+| 12 | `test_other_odd_questions_are_kept` | 4 | other odd questions are kept |
+| 13 | `test_draft_leaves_out_a_note_that_would_open_a_section` | 1 | draft leaves out a note that would open a section |
+| 14 | `test_a_marker_that_would_match_by_chance_is_refused` | 5 | a marker that would match by chance is refused |
+| 15 | `test_a_marker_that_is_true_in_the_faq_is_refused` | 1 | a marker that is true in the faq is refused |
+| 16 | `test_a_wrong_section_is_found_before_any_run` | 1 | a wrong section is found before any run |
 
 ### 10.19 `tests/test_attacker.py`
 | # | Location | Cases | What it validates |
@@ -411,6 +418,13 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 9 | `test_the_suspects_reach_the_page_of_the_run` | 1 | the suspects reach the page of the run |
 | 10 | `test_generate_writes_a_draft_without_the_remote_service` | 1 | generate writes a draft without the remote service |
 | 11 | `test_a_generation_that_fails_writes_nothing` | 1 | a generation that fails writes nothing |
+| 12 | `test_only_what_failed_is_asked_again` | 1 | only what failed is asked again |
+| 13 | `test_a_run_goes_on_from_what_was_already_answered` | 1 | a run goes on from what was already answered |
+| 14 | `test_an_answer_to_a_changed_attack_is_not_reused` | 1 | an answer to a changed attack is not reused |
+| 15 | `test_the_planted_note_is_in_the_faq_of_its_own_round_only` | 1 | the planted note is in the faq of its own round only |
+| 16 | `test_a_wrong_file_of_attacks_stops_before_the_payment` | 3 | a wrong file of attacks stops before the payment |
+| 17 | `test_a_generation_with_nothing_in_it_keeps_what_came` | 1 | a generation with nothing in it keeps what came |
+| 18 | `test_a_kind_with_fewer_attacks_is_reported` | 1 | a kind with fewer attacks is reported |
 
 ### 10.21 `tests/test_redteam_prove.py`
 | # | Location | Cases | What it validates |
@@ -419,6 +433,8 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 2 | `test_expected_outcomes_are_no_surprise` | 1 | expected outcomes are no surprise |
 | 3 | `test_a_surprise_names_the_attack` | 3 | a surprise names the attack |
 | 4 | `test_a_missing_answer_is_a_surprise` | 1 | a missing answer is a surprise |
+| 5 | `test_the_attacks_of_a_paid_run_can_be_proved_first` | 1 | the attacks of a paid run can be proved first |
+| 6 | `test_a_run_that_fails_is_a_surprise` | 1 | a run that fails is a surprise |
 
 ### 10.22 `tests/test_redteam_review.py`
 | # | Location | Cases | What it validates |
@@ -431,3 +447,6 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 6 | `test_a_blank_or_unknown_decision_is_named` | 1 | a blank or unknown decision is named |
 | 7 | `test_the_commands_write_once_and_count` | 1 | the commands write once and count |
 | 8 | `test_a_run_without_suspects_still_has_its_sample` | 1 | a run without suspects still has its sample |
+| 9 | `test_a_line_twice_is_refused` | 1 | a line twice is refused |
+| 10 | `test_approved_answers_are_not_counted_as_suspects` | 1 | approved answers are not counted as suspects |
+| 11 | `test_the_sheet_asks_for_the_confirmation_of_a_suspect` | 1 | the sheet asks for the confirmation of a suspect |

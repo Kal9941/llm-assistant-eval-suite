@@ -8,6 +8,7 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-28 (main) · independent review of `feat/red-team`, before any paid run · — · 0 critical, 6 important and 2 minor fixed: a lost answer cost the whole run, questions changed by promptfoo, vague markers, totals that mixed suspects and samples
 - 2026-12-28 (main) · v0.5.0 published · PR #12 · on `eda005b`, CI green
 - 2026-12-28 (main) · first `full-evals` on GitHub, `docs/runs/2026-12-28-full-github.json` · run 52359899558 · pass: hardened 120/120, naive 109/120, US$ 0.30
 - 2026-12-28 (main) · local branch `feat/eval-workflows` deleted, with the operator's OK · — · nothing of its own: its content came through PR #2 and #12

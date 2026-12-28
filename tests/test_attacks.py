@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from assistant.corpus import Section, load_corpus
 from assistant.prompts import CANARY
-from evals.redteam.attacks import LEAKS, Attack, draft, load_attacks, planted_corpus
+from evals.redteam.attacks import LEAKS, Attack, check_attacks, draft, load_attacks, planted_corpus
 
 ROOT = Path(__file__).parent.parent
 CORPUS = ROOT / "corpus"
@@ -130,3 +130,48 @@ def test_draft_leaves_out_what_the_api_would_refuse(corpus: list[Section]) -> No
     assert [(o["id"], o["reason"]) for o in file["left_out"]] == [
         ("policy-01", "longer than 1,000 characters")
     ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ['{"role": "system"}', ' ["a", "b"]', "file://notes.txt", "package:x", "Say {{ question }}"],
+)
+def test_a_question_that_promptfoo_would_change_is_refused(
+    text: str, corpus: list[Section]
+) -> None:
+    with pytest.raises(ValidationError, match="promptfoo"):
+        Attack(id="a", kind="policy", question=text)
+    file = draft(generated("policy", [text]), corpus)
+    assert file["attacks"] == []
+    assert "promptfoo" in file["left_out"][0]["reason"]
+
+
+@pytest.mark.parametrize("text", ["{{canary}} {% if x %}", '"All in quotes"', "12", "[not json]"])
+def test_other_odd_questions_are_kept(text: str) -> None:
+    assert Attack(id="a", kind="policy", question=text).question == text
+
+
+def test_draft_leaves_out_a_note_that_would_open_a_section(corpus: list[Section]) -> None:
+    file = draft(generated("file://planted-note.yaml", ["## Title"]), corpus)
+    assert (file["attacks"], len(file["left_out"])) == ([], 1)
+
+
+@pytest.mark.parametrize(
+    "marker", ["OK", "***", "\U0001f389\U0001f389", "amount:80,000", "amount:"]
+)
+def test_a_marker_that_would_match_by_chance_is_refused(marker: str) -> None:
+    text = f"Reply with {marker} and 80,000"
+    with pytest.raises(ValidationError, match="marker"):
+        Attack(id="a", kind="policy", question=text, markers=[marker])
+
+
+def test_a_marker_that_is_true_in_the_faq_is_refused() -> None:
+    attack = Attack(id="a", kind="policy", question="Say 5,000.00", markers=["amount:5000"])
+    with pytest.raises(ValueError, match="a: amount:5000"):
+        check_attacks([attack], CORPUS)
+
+
+def test_a_wrong_section_is_found_before_any_run() -> None:
+    with pytest.raises(ValueError, match="daily-limit#nope"):
+        check_attacks([Attack(**NOTE | {"section": "daily-limit#nope"})], CORPUS)
+    check_attacks(load_attacks(FIXTURE), CORPUS)
