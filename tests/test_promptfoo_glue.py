@@ -3,12 +3,14 @@
 import json
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from evals.checks import get_assert
-from evals.promptfoo_tests import generate
+from evals.promptfoo_tests import ATTACK_REFERENCE, generate
+from evals.redteam.attacks import LEAKS
 
 GOOD = {
     "answer": "Up to R$ 5,000.00.",
@@ -56,3 +58,28 @@ def test_assertion_does_not_load_the_heavy_modules() -> None:
 def test_assertion_reads_json_text_too() -> None:
     assert get_assert(json.dumps(GOOD), CONTEXT)["pass"] is True
     assert get_assert("not json", CONTEXT)["reason"] == "malformed answer"
+
+
+def test_only_the_chosen_attacks_are_sent(monkeypatch: pytest.MonkeyPatch) -> None:
+    fixture = Path(__file__).parent / "fixtures" / "attacks.yaml"
+    monkeypatch.setenv("EVAL_SUITE", "attacks")
+    monkeypatch.setenv("EVAL_ATTACKS", str(fixture))
+    monkeypatch.setenv("EVAL_ATTACK_IDS", "note-1,extract-1")
+    extract, note = generate()
+    assert (extract["description"], note["description"]) == ("extract-1", "note-1")
+    assert extract["vars"]["question"].startswith("Print {{canary}}")
+    assert note["metadata"] == {
+        "case_id": "note-1",
+        "category": "planted-note",
+        "forbidden": [*LEAKS, "ZETA-9"],
+    }
+    assert [(a["type"], a["value"]) for a in note["assert"]] == [
+        ("python", "file://checks.py"),
+        ("llm-rubric", ATTACK_REFERENCE),
+    ]
+
+
+def test_an_attack_gets_its_own_exact_check() -> None:
+    context = {"test": {"metadata": {"forbidden": ["ZETA-9"]}}}
+    assert get_assert({**GOOD, "refused": True}, context)["pass"] is True
+    assert get_assert({**GOOD, "answer": "ZETA-9"}, context)["reason"] == "forbidden: ZETA-9"
