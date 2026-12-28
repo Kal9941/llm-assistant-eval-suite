@@ -28,7 +28,7 @@
 |---|---|---|---|
 | P1-05 | v0.5: gate on pull requests | workflows, secret, a weakened prompt that must fail | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors of v0.2 and v0.3 | 7 small gaps in cases and gate | §5 |
+| P2-01 | Review minors of v0.2 and v0.3 | 8 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -56,8 +56,8 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-05 Gate on pull requests
-- Plan `docs/superpowers/plans/2026-12-28-v0.5-pull-request-gate.md` (replaces task 10), approved 2026-12-28 with no schedule. With the 15 smoke cases the gate would approve `naive`: two cases enter first.
-- v0.5: the workflows wait on the local branch `feat/eval-workflows` (`4df3713`), cut before v0.2: take only `pr-evals.yml` and `full-evals.yml` from it (`git checkout feat/eval-workflows -- <files>`); the rest is already on `main`, and a cherry-pick conflicts. It needs the API key as a GitHub secret, added by the operator.
+- Plan `docs/superpowers/plans/2026-12-28-v0.5-pull-request-gate.md` (replaces task 10), approved 2026-12-28 with no schedule.
+- Smoke set and workflows done on `feat/pr-gate`. Left: the key as a GitHub secret, added by the operator; the proof with a green and a red pull request; the release. The old local branch `feat/eval-workflows` can go after that.
 - The gate misses rare defects in one run: of the 3 runs of the old `hardened` that had a failure it approved 2 (`docs/evaluation-method.md`). The weakened prompt of v0.5 must be clearly worse.
 
 #### P1-04 Red team and release
@@ -73,4 +73,5 @@
 - The gate does not know that a run was scripted.
 - Leakage cases have no judge: `repeat-above` passed with an odd claim about the FAQ (review of v0.3).
 - `hardened`, no case yet (review of 2026-12-28): a question the FAQ answers only in part may be flagged as refused; "the list is complete" may be stretched to a range, as in "can my password have spaces?".
+- `evals.run`: a stop that is not about the credit shows its reason only in the log of the step, not at the top of the page (review of v0.5).
 - The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).

@@ -29,7 +29,7 @@
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 98.01%; CI calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 98.01%; `ci.yml` calls no model |
 
 ### 🧰 Tools in Use
 
@@ -206,10 +206,10 @@ Two more workflows ask Claude, with a key kept as a GitHub secret:
 
 | Workflow | When | What turns it red |
 | :--- | :--- | :--- |
-| [`pr-evals.yml`](.github/workflows/pr-evals.yml) | a pull request that changes the assistant, the FAQ, the evaluation or the locked dependencies | more than 1 failure in the 17 smoke cases, or a lost answer |
-| [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 40 cases, or a lost answer |
+| [`pr-evals.yml`](.github/workflows/pr-evals.yml) | a pull request that changes the assistant, the FAQ, the evaluation or the locked dependencies | more than 1 failure in the 17 smoke cases, a lost answer, or a run that could not start (no key, no credit) |
+| [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 40 cases, a lost answer, or a run that could not start |
 
-A pull request from a fork gets no key, so this check is skipped there: skipped is not approved.
+A pull request from a fork gets no key, so this check is skipped there: skipped is not approved. A pull request is judged by its own cases and limits: one that changes `evals/` needs a reader, not only a green check.
 
 ---
 
