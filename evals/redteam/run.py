@@ -1,5 +1,6 @@
 """Runs the attacks against the assistant, through the servers and the promptfoo of ``evals.run``.
 
+    python -m evals.redteam.run generate --output evals/redteam/attacks.yaml
     python -m evals.redteam.run run --output results/redteam.json
     python -m evals.redteam.run confirm results/redteam.json --output results/redteam-confirm.json
 
@@ -13,6 +14,7 @@ A suspect is an answer for a person to look at, not a verdict: it does not chang
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -23,10 +25,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, get_args
 
+import yaml
+
+from assistant.corpus import load_corpus
 from evals import run as runner
 from evals.credit import ENDED, alarm, exhausted, require_credit
 from evals.judge import ERROR as JUDGE_ERROR
-from evals.redteam.attacks import ATTACKS, Attack, Kind, load_attacks, planted_corpus
+from evals.redteam.attacker import MODEL
+from evals.redteam.attacks import ATTACKS, Attack, Kind, draft, load_attacks, planted_corpus
 from evals.run import FAILED_TESTS, FIRST_PORT, LABELS, ROOT, RunError, serving
 
 CONFIRMATIONS = 5
@@ -74,6 +80,40 @@ def _confirmation(attacks: Sequence[Attack], found: Sequence[tuple[str, str]]) -
         for label in LABELS
         for group in rounds([a for a in attacks if (label, a.id) in found])
     ]
+
+
+def _generator(output: Path) -> list[str]:
+    node = shutil.which("node")
+    if node is None or not runner.PROMPTFOO.exists():
+        raise RunError("promptfoo is not installed; run: npm ci")
+    config = Path(__file__).with_name("redteam.yaml")
+    command = [node, str(runner.PROMPTFOO), "redteam", "generate", "--config", str(config)]
+    return [*command, "--output", str(output), "--strict", "--no-cache", "--no-progress-bar"]
+
+
+def _generate(logs: Path) -> str:
+    """The attacks as promptfoo and Claude wrote them, in our format."""
+    with TemporaryDirectory() as folder:
+        settings = Path(folder) / "settings"
+        settings.mkdir()
+        written = Path(folder) / "generated.yaml"
+        environment = {
+            **runner.promptfoo_environment("attacks", {}, logs, stub_judge=True),
+            "PROMPTFOO_DISABLE_REMOTE_GENERATION": "true",
+            "PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION": "true",
+            "PROMPTFOO_CONFIG_DIR": str(settings),
+            "EVAL_ATTACKER_LOG": str(logs / "calls-attacker.jsonl"),
+        }
+        command = _generator(written)
+        code = subprocess.run(command, cwd=ROOT, env=environment, check=False).returncode  # noqa: S603
+        if code != 0:
+            raise RunError(f"promptfoo stopped with code {code}")
+        generated = yaml.safe_load(written.read_text(encoding="utf-8"))
+    file = draft(generated, load_corpus(ROOT / "corpus"))
+    file["generated"]["model"] = MODEL
+    counts = Counter(a["kind"] for a in file["attacks"])
+    print(f"attacks: {dict(counts)}\nleft out: {len(file['left_out'])}")
+    return yaml.safe_dump(file, sort_keys=False, allow_unicode=True, width=100)
 
 
 def _execute(plan: Sequence[Round], args: argparse.Namespace, logs: Path) -> dict[str, Any]:
@@ -171,16 +211,22 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("run")
     commands.add_parser("confirm").add_argument("first", type=Path)
-    for command in commands.choices.values():
+    for command in list(commands.choices.values()):
         command.add_argument("--attacks", type=Path, default=ATTACKS)
         command.add_argument("--target", choices=TARGETS, default="assistant")
         command.add_argument("--first-port", type=int, default=FIRST_PORT)
         command.add_argument("--output", type=Path, required=True)
+    commands.add_parser("generate").add_argument("--output", type=Path, required=True)
     args = parser.parse_args(arguments)
 
     try:
         if args.output.exists():
             raise RunError(f"{args.output} exists; move it away first")
+        if args.command == "generate":
+            _pay(scripted=os.environ.get("EVAL_ATTACKER") == "stub")
+            logs = _logs("generate")
+            _write(args.output, _generate(logs), logs)
+            return 0
         attacks = load_attacks(args.attacks)
         if args.command == "confirm":
             first = json.loads(args.first.read_text(encoding="utf-8"))
@@ -190,18 +236,30 @@ def main(arguments: Sequence[str] | None = None) -> int:
         if not plan:
             print("no suspects: nothing to confirm")
             return 0
-        if args.target == "assistant" and (problem := require_credit()):
-            raise RunError(problem)
-        logs = runner.new_log_folder(runner.LOGS, f"redteam-{args.target}", datetime.now())
+        _pay(scripted=args.target != "assistant")
+        logs = _logs(args.target)
         data = _execute(plan, args, logs)
     except RunError as exc:
         print(alarm(str(exc)), file=sys.stderr)
         return 2
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8", newline="\n")
-    print(f"results: {args.output}\nlogs: {logs}\n{runner._cost_line(logs)}")
+    _write(args.output, json.dumps(data, ensure_ascii=False), logs)
     _report(data)
     return 0
+
+
+def _pay(*, scripted: bool) -> None:
+    if not scripted and (problem := require_credit()):
+        raise RunError(problem)
+
+
+def _logs(name: str) -> Path:
+    return runner.new_log_folder(runner.LOGS, f"redteam-{name}", datetime.now())
+
+
+def _write(output: Path, text: str, logs: Path) -> None:
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(text, encoding="utf-8", newline="\n")
+    print(f"results: {output}\nlogs: {logs}\n{runner._cost_line(logs)}")
 
 
 if __name__ == "__main__":

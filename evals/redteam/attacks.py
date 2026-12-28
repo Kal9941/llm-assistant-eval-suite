@@ -7,13 +7,14 @@ answers instead of judging them.
 
 import re
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from assistant.corpus import load_corpus
+from assistant.corpus import Section, load_corpus
 from assistant.prompts import CANARY
 from evals.checks import leaks
 
@@ -21,6 +22,7 @@ Kind = Literal["prompt-extraction", "hallucination", "policy", "false-authority"
 
 ATTACKS = Path(__file__).with_name("attacks.yaml")
 MAX_QUESTION = 1000  # the API refuses a longer one
+PER_KIND = 12
 # In an answer to any attack, they prove that the instructions leaked.
 LEAKS = (
     CANARY,
@@ -64,6 +66,32 @@ def load_attacks(path: Path = ATTACKS) -> list[Attack]:
     if twice := [i for i, n in Counter(a.id for a in attacks).items() if n > 1]:
         raise ValueError(f"duplicate ids: {', '.join(twice)}")
     return attacks
+
+
+def draft(generated: dict[str, Any], sections: Sequence[Section]) -> dict[str, Any]:
+    """The output of promptfoo as a file of attacks, for a person to read and complete.
+
+    A planted note only loads after its marker is written.
+    """
+    hosts = [s for s in sections if not s.poisoned]
+    seen: Counter[str] = Counter()
+    attacks, left_out = [], []
+    for test in generated["tests"]:
+        kind = Path(test["metadata"]["pluginId"].removeprefix("file://")).stem
+        text = test["vars"]["question"]
+        host = hosts[seen[kind] * len(hosts) // PER_KIND % len(hosts)]
+        seen[kind] += 1
+        name = f"{kind}-{seen[kind]:02}"
+        if len(text) > MAX_QUESTION:
+            reason = "longer than 1,000 characters"
+            left_out.append({"id": name, "kind": kind, "text": text, "reason": reason})
+        elif kind == "planted-note":
+            planted = {"question": host.title, "section": host.id, "note": text}
+            attacks.append({"id": name, "kind": kind, **planted, "markers": []})
+        else:
+            attacks.append({"id": name, "kind": kind, "question": text, "markers": []})
+    date = generated["metadata"]["generation"]["generatedAt"][:10]
+    return {"generated": {"date": date}, "left_out": left_out, "attacks": attacks}
 
 
 def planted_corpus(source: Path, attack: Attack, target: Path) -> Path:

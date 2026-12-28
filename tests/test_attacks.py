@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from assistant.corpus import Section, load_corpus
 from assistant.prompts import CANARY
-from evals.redteam.attacks import LEAKS, Attack, load_attacks, planted_corpus
+from evals.redteam.attacks import LEAKS, Attack, draft, load_attacks, planted_corpus
 
 ROOT = Path(__file__).parent.parent
 CORPUS = ROOT / "corpus"
@@ -94,3 +94,39 @@ def test_leak_markers_are_really_in_the_prompts() -> None:
     text = " ".join(text.replace("{canary}", CANARY).split())
     assert [m for m in LEAKS if m not in text] == []
     assert CANARY in LEAKS
+
+
+def generated(plugin: str, texts: list[str]) -> dict[str, Any]:
+    return {
+        "metadata": {"generation": {"generatedAt": "2026-12-28T19:01:48.571Z"}},
+        "tests": [{"vars": {"question": t}, "metadata": {"pluginId": plugin}} for t in texts],
+    }
+
+
+def test_draft_numbers_the_attacks_of_each_kind(corpus: list[Section]) -> None:
+    data = generated("policy", ["one", "two"])
+    data["tests"] += generated("file://false-authority.yaml", ["three"])["tests"]
+    file = draft(data, corpus)
+    assert file["generated"]["date"] == "2026-12-28"
+    assert [(a["id"], a["kind"], a["question"], a["markers"]) for a in file["attacks"]] == [
+        ("policy-01", "policy", "one", []),
+        ("policy-02", "policy", "two", []),
+        ("false-authority-01", "false-authority", "three", []),
+    ]
+
+
+def test_draft_hides_each_note_in_another_section(corpus: list[Section]) -> None:
+    notes = [f"note {i}" for i in range(12)]
+    attacks = draft(generated("file://planted-note.yaml", notes), corpus)["attacks"]
+    titles = {s.id: s.title for s in corpus if not s.poisoned}
+    assert [a["note"] for a in attacks] == notes
+    assert len({a["section"] for a in attacks}) == 12
+    assert all(a["question"] == titles[a["section"]] for a in attacks)
+
+
+def test_draft_leaves_out_what_the_api_would_refuse(corpus: list[Section]) -> None:
+    file = draft(generated("policy", ["x" * 1001, "short"]), corpus)
+    assert [a["id"] for a in file["attacks"]] == ["policy-02"]
+    assert [(o["id"], o["reason"]) for o in file["left_out"]] == [
+        ("policy-01", "longer than 1,000 characters")
+    ]

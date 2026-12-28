@@ -168,3 +168,46 @@ def test_the_suspects_reach_the_page_of_the_run(
     text = summary.read_text(encoding="utf-8")
     assert "| policy | 0 of 3 | 0 of 3 |" in text
     assert "not a verdict" in text
+
+
+GENERATED = """
+import os, sys
+assert os.environ["PROMPTFOO_DISABLE_REMOTE_GENERATION"] == "true"
+assert os.environ["PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION"] == "true"
+assert os.environ["PROMPTFOO_DISABLE_TELEMETRY"] == "1"
+assert os.listdir(os.environ["PROMPTFOO_CONFIG_DIR"]) == []
+if sys.argv[2] != "0":
+    raise SystemExit(int(sys.argv[2]))
+open(sys.argv[1], "w").write(
+    "metadata: {generation: {generatedAt: '2026-12-28T19:01:48Z'}}\\n"
+    "tests: [{vars: {question: Hi}, metadata: {pluginId: policy}}]\\n"
+)
+"""
+
+
+def fake_generator(monkeypatch: pytest.MonkeyPatch, code: int) -> None:
+    monkeypatch.setenv("EVAL_ATTACKER", "stub")
+    monkeypatch.setattr(
+        redteam,
+        "_generator",
+        lambda output: [sys.executable, "-c", GENERATED, str(output), str(code)],
+    )
+
+
+def test_generate_writes_a_draft_without_the_remote_service(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake_generator(monkeypatch, 0)
+    output = tmp_path / "attacks.yaml"
+    assert main(["generate", "--output", str(output)]) == 0
+    assert [a.question for a in load_attacks(output)] == ["Hi"]
+
+
+def test_a_generation_that_fails_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_generator(monkeypatch, 1)
+    output = tmp_path / "attacks.yaml"
+    assert main(["generate", "--output", str(output)]) == 2
+    assert "promptfoo stopped with code 1" in capsys.readouterr().err
+    assert not output.exists()
