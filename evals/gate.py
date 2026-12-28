@@ -107,7 +107,8 @@ def _rate_reasons(
         good, of = passed[GATED, category], total[GATED, category]
         if good < limit * of - 1e-9:  # the limit itself passes, whatever the float says
             reasons.append(
-                f"{category}: {good} of {of} passed ({good / of:.0%}), limit {limit:.0%}"
+                f"{category}: {good} of {of} passed ({good / of * 100:.3g}%), "
+                f"limit {limit * 100:.3g}%"
             )
     return reasons
 

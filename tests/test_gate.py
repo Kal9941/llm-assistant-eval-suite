@@ -180,3 +180,21 @@ def test_lack_of_credit_is_named() -> None:
     verdict = evaluate(data, LIMITS, "full", repeat=1)
     assert verdict.status == "inconclusive"
     assert verdict.reasons[0] == "the API credit ran out: 80 answers lost"
+
+
+def test_the_limits_of_the_project_allow_one_failure_per_category() -> None:
+    limits = json.loads((Path("evals") / "limits.json").read_text(encoding="utf-8"))
+    for category in CATEGORIES:
+        for failures, status in ((1, "pass"), (2, "fail")):
+            data = load("oracle")
+            data["results"]["results"] = [
+                copy.deepcopy(r) for r in data["results"]["results"] for _ in range(3)
+            ]
+            for row in rows(data, "hardened", category)[:failures]:
+                fail(row)
+            assert evaluate(data, limits, "full", repeat=3).status == status, category
+    for failures, status in ((1, "pass"), (2, "fail")):
+        data = smoke(load("oracle"))
+        for row in data["results"]["results"][:failures]:
+            fail(row)
+        assert evaluate(data, limits, "smoke", repeat=1).status == status

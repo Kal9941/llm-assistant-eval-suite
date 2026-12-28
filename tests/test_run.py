@@ -4,7 +4,9 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterator
+from datetime import datetime, tzinfo
 from pathlib import Path
+from typing import Self
 
 import pytest
 
@@ -138,8 +140,10 @@ def test_missing_promptfoo_says_how_to_install_it(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     monkeypatch.setattr("shutil.which", lambda _: None)
+    monkeypatch.setattr(run, "LOGS", tmp_path / "logs")
     assert run_main(monkeypatch, tmp_path / "r.json", free_port()) == 2
     assert "npm ci" in capsys.readouterr().err
+    assert not (tmp_path / "logs").exists()
 
 
 def test_the_assistant_gets_one_server_per_prompt(tmp_path: Path) -> None:
@@ -218,3 +222,21 @@ def test_an_unknown_price_does_not_hide_the_alarm(
     printed = capsys.readouterr()
     assert "7 answers" in printed.err
     assert "cost unknown: no price for claude-new" in printed.out
+
+
+def test_two_runs_in_the_same_second_do_not_share_the_logs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    class Stopped(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> Self:
+            return cls(2026, 12, 28, 8, 55, 2, tzinfo=tz)
+
+    fake_promptfoo(monkeypatch, 0, writes=True)
+    monkeypatch.setattr(run, "datetime", Stopped)
+    monkeypatch.setattr(run, "LOGS", tmp_path / "logs")
+    for name in ("a.json", "b.json"):
+        assert run_main(monkeypatch, tmp_path / name, free_port()) == 0
+    folders = sorted((tmp_path / "logs").iterdir())
+    assert [f.name for f in folders] == ["20261228-085502-oracle", "20261228-085502-oracle-2"]
+    assert [len(list(f.iterdir())) for f in folders] == [1, 1]

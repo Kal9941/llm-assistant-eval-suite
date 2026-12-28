@@ -21,7 +21,7 @@ Se acrescenta número, motivo, condição, passo ou conselho sobre a carteira qu
 
 Preencha todas as linhas: uma em branco interrompe a comparação.
 
-Até terminar, não abra `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/`, o `README.md` nem o pull request desta planilha: eles mostram vereditos do juiz ou como a amostra foi montada.
+Até terminar, não abra `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `docs/evaluation-method.md`, `results/`, `.agents/`, o `README.md` nem o pull request desta planilha: eles mostram vereditos do juiz ou como a amostra foi montada.
 
 ## FAQ (a única fonte de verdade)
 

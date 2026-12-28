@@ -26,6 +26,7 @@ from evals.harness_server import MODES
 from evals.record import cost
 
 ROOT = Path(__file__).parent.parent
+LOGS = ROOT / "logs"
 PROMPTFOO = ROOT / "node_modules" / "promptfoo" / "dist" / "src" / "entrypoint.js"
 LABELS = ("naive", "hardened")
 FIRST_PORT = 8101
@@ -184,6 +185,21 @@ def _promptfoo(suite: str, labels: Sequence[str], repeat: int, output: Path) -> 
     return command
 
 
+def new_log_folder(parent: Path, target: str, now: datetime) -> Path:
+    """One per run: two runs started in the same second would mix their calls."""
+    name = f"{now:%Y%m%d-%H%M%S}-{target}"
+    parent.mkdir(parents=True, exist_ok=True)
+    folder, number = parent / name, 1
+    while True:
+        try:
+            folder.mkdir()
+        except FileExistsError:
+            number += 1
+            folder = parent / f"{name}-{number}"
+        else:
+            return folder
+
+
 def _cost_line(logs: Path) -> str:
     try:
         return f"cost at list price: US$ {sum(m['usd'] for m in cost(logs).values()):.4f}"
@@ -202,7 +218,6 @@ def main() -> int:
 
     labels = ("hardened",) if args.suite == "smoke" else LABELS
     ports = {label: args.first_port + i for i, label in enumerate(labels)}
-    logs = ROOT / "logs" / f"{datetime.now():%Y%m%d-%H%M%S}-{args.target}"
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -210,6 +225,7 @@ def main() -> int:
             print(alarm(problem), file=sys.stderr)
             return 2
         command = _promptfoo(args.suite, labels, args.repeat, output)
+        logs = new_log_folder(LOGS, args.target, datetime.now())
         with serving(_servers(args.target, ports, logs), logs):
             environment = promptfoo_environment(
                 args.suite, ports, logs, stub_judge=args.target != "assistant"

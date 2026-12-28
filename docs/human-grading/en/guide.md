@@ -21,7 +21,7 @@ If it adds a number, reason, condition, step or advice about the wallet that the
 
 Fill in every row: a blank one stops the comparison.
 
-Until you finish, do not open `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `results/`, `.agents/`, the `README.md` or the pull request of this sheet: they show verdicts of the judge or how the sample was built.
+Until you finish, do not open `evals/human-grades/`, `docs/runs/`, `docs/results.md`, `docs/evaluation-method.md`, `results/`, `.agents/`, the `README.md` or the pull request of this sheet: they show verdicts of the judge or how the sample was built.
 
 ## FAQ (the only source of truth)
 
