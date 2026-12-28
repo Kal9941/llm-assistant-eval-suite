@@ -8,6 +8,9 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-28 (main) · v0.5.0 published · PR #12 · on `eda005b`, CI green
+- 2026-12-28 (main) · first `full-evals` on GitHub, `docs/runs/2026-12-28-full-github.json` · run 52359899558 · pass: hardened 120/120, naive 109/120, US$ 0.30
+- 2026-12-28 (main) · local branch `feat/eval-workflows` deleted, with the operator's OK · — · nothing of its own: its content came through PR #2 and #12
 - 2026-12-28 (main) · proof of the gate, `docs/runs/2026-12-28-gate-{good,weakened}.json` · PR #12, #13 · good prompt 17/17 green, weakened 14/17 red (limit of 1 failure), US$ 0.05; #13 closed without merging
 - 2026-12-28 (main) · `pr-evals`, credit alarm · PR #13 · first attempt red with `NO API CREDIT` before any answer; the operator adjusted the account and the rerun worked
 - 2026-12-28 (main) · gate without a key, `pr-evals` · PR #12 · red in 21 s with the reason on the page, no cost
@@ -40,6 +43,8 @@
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
 
+- 2026-12-28 · P1-05 (v0.5) Gate on pull requests · PR #12 · `pr-evals`, `full-evals`, 17 smoke cases; proof in `docs/results.md`
+  298 tests; good prompt green, weakened prompt red (PR #13); the gate misses rare defects in one run (`docs/evaluation-method.md`)
 - 2026-12-28 · P1-03 (v0.4) Trust · PR #11 · human agreement 73% then 90%, five baseline runs, `evals/limits.json`, `docs/evaluation-method.md`
   naive 555/600, hardened 600/600, US$ 1.38; two runs discarded and repeated (shared log folder, one lost answer); 297 tests
 - 2026-12-28 · P2-02 `hardened` declines with `refused: false` · issue #9, PR #10 · two rules added to the prompt
