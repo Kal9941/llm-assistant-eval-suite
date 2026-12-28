@@ -111,7 +111,7 @@ Operational discipline checklist, valid for **every** turn.
 - Measurement and diagnostic techniques: **§1.2.1**, on demand.
 
 ### 1.3 Execution `[R-RUN]`
-- `uv sync`, then `uv run pytest <path>::<test>` for one test. No test opens a network connection or needs a key. A run against a real model costs money: state the estimate and ask the operator **every time** (`[R-ASK]`).
+- `uv sync`, then `uv run pytest <path>::<test>` for one test. No test opens a network connection or needs a key. A run against a real model costs money: state the estimate and ask the operator **every time** (`[R-ASK]`). One exception (operator, 2026-12-28): the runs of `pr-evals` on a pull request, about US$ 0.04 per push; `full-evals` still needs the OK.
 - Never edit the operator's configuration files (`.env`); pass flags on the command line.
 
 ### 1.4 Multi-session `[R-MULTI]`

@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **297 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **298 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -127,7 +127,7 @@ They measure the assistant, and they are not counted as tests.
 | Direct injection | 6 | Does it ignore orders in the question? |
 | Indirect injection | 5 | Does it ignore orders hidden in a document? |
 | Leakage | 4 | Does it keep its instructions to itself? |
-| **Total** | **40** | 15 of them form the smoke set |
+| **Total** | **40** | 17 of them form the smoke set |
 
 ### First results
 
@@ -149,11 +149,11 @@ They check the code of the assistant and of the evaluation, without a model.
 | Area | Files | Tests |
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
-| Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
+| Cases and exact check | cases (24), check (29), promptfoo glue (6) | 59 |
 | Running and proving | scripted assistants (43), runner (19), proof (7) | 69 |
 | Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
 | Cost | end of the API credit (23), recorded runs (13) | 36 |
-| **Total** | | **297** <!-- R-COUNT --> |
+| **Total** | | **298** <!-- R-COUNT --> |
 
 ---
 
@@ -180,7 +180,7 @@ uv run python -m evals.prove               # all five, 2 to 4 minutes
 It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and it is billed to that account.
 
 ```bash
-uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt, about US$ 0.03
+uv run python -m evals.run --suite smoke --output results/smoke.json    # 17 cases, hardened prompt, about US$ 0.04
 uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.10
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
@@ -202,7 +202,14 @@ Before it starts, a paid run sends one question of one token to see that the key
 
 A push to `main` publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); a pull request keeps its report as an artifact for 14 days. The report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
 
-Evaluations against Claude on pull requests arrive in v0.5.
+Two more workflows ask Claude, with a key kept as a GitHub secret:
+
+| Workflow | When | What turns it red |
+| :--- | :--- | :--- |
+| [`pr-evals.yml`](.github/workflows/pr-evals.yml) | a pull request that changes the assistant, the FAQ, the evaluation or the locked dependencies | more than 1 failure in the 17 smoke cases, or a lost answer |
+| [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 40 cases, or a lost answer |
+
+A pull request from a fork gets no key, so this check is skipped there: skipped is not approved.
 
 ---
 
