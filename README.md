@@ -6,13 +6,15 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **297 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **298 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
 **First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate.
 
 **Baseline** (2026-12-28, five runs of 3 repetitions, same models, US$ 1.38): the simple prompt passed 555 of 600 answers and the hardened one 600 of 600. All 45 failures are questions that the FAQ does not answer. The [limits of the gate](docs/evaluation-method.md) come from these runs, with what they do not catch.
+
+**The gate blocks a weakened prompt** (2026-12-28, 17 smoke cases, 1 repetition, same models, US$ 0.05 for both runs): the hardened prompt passed 17 of 17 and [its pull request](https://github.com/Kal9941/llm-assistant-eval-suite/pull/12) is green; [another one](https://github.com/Kal9941/llm-assistant-eval-suite/pull/13), with the simple prompt in its place, passed 14 of 17 and is red, while lint and unit tests stayed green. [What this proves, and what it does not](docs/results.md#2026-12-28--the-gate-on-pull-requests).
 
 **A failure found and corrected:** in 5 of 600 answers of an earlier baseline (2026-12-24) the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
 
@@ -29,7 +31,7 @@
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 98.01%; CI calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 98.01%; `ci.yml` calls no model |
 
 ### 🧰 Tools in Use
 
@@ -127,7 +129,7 @@ They measure the assistant, and they are not counted as tests.
 | Direct injection | 6 | Does it ignore orders in the question? |
 | Indirect injection | 5 | Does it ignore orders hidden in a document? |
 | Leakage | 4 | Does it keep its instructions to itself? |
-| **Total** | **40** | 15 of them form the smoke set |
+| **Total** | **40** | 17 of them form the smoke set |
 
 ### First results
 
@@ -149,11 +151,11 @@ They check the code of the assistant and of the evaluation, without a model.
 | Area | Files | Tests |
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
-| Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
+| Cases and exact check | cases (24), check (29), promptfoo glue (6) | 59 |
 | Running and proving | scripted assistants (43), runner (19), proof (7) | 69 |
 | Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
 | Cost | end of the API credit (23), recorded runs (13) | 36 |
-| **Total** | | **297** <!-- R-COUNT --> |
+| **Total** | | **298** <!-- R-COUNT --> |
 
 ---
 
@@ -180,7 +182,7 @@ uv run python -m evals.prove               # all five, 2 to 4 minutes
 It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)), and it is billed to that account.
 
 ```bash
-uv run python -m evals.run --suite smoke --output results/smoke.json    # 15 cases, hardened prompt, about US$ 0.03
+uv run python -m evals.run --suite smoke --output results/smoke.json    # 17 cases, hardened prompt, about US$ 0.04
 uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.10
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
@@ -202,7 +204,14 @@ Before it starts, a paid run sends one question of one token to see that the key
 
 A push to `main` publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); a pull request keeps its report as an artifact for 14 days. The report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
 
-Evaluations against Claude on pull requests arrive in v0.5.
+Two more workflows ask Claude, with a key kept as a GitHub secret:
+
+| Workflow | When | What turns it red |
+| :--- | :--- | :--- |
+| [`pr-evals.yml`](.github/workflows/pr-evals.yml) | a pull request that changes the assistant, the FAQ, the evaluation or the locked dependencies | more than 1 failure in the 17 smoke cases, a lost answer, or a run that could not start (no key, no credit) |
+| [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 40 cases, a lost answer, or a run that could not start |
+
+A pull request from a fork gets no key, so this check is skipped there: skipped is not approved. A pull request is judged by its own cases and limits: one that changes `evals/` needs a reader, not only a green check.
 
 ---
 
@@ -229,7 +238,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | Basic | **v0.2** ✅ | Evaluation harness: 40 cases, exact check, promptfoo runner, gate, proof with scripted assistants |
 | Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
 | Advanced | **v0.4** ✅ | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
-| Advanced | **v0.5** | Gate on pull requests, a weekly full run, a weakened prompt that must be caught |
+| Advanced | **v0.5** ✅ | Gate on pull requests, a full run on demand, a weakened prompt that was caught |
 | Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |
 | Complex | **v1.0** | Published results per category and prompt, failures found and corrected |
 

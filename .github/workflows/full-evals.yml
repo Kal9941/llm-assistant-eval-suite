@@ -1,0 +1,47 @@
+name: Full evals
+
+# Started by hand only: about US$ 0.28 each time.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-evals
+
+jobs:
+  full:
+    name: All cases, both prompts, 3 repetitions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Pinned by commit: these jobs hold a key.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: uv sync --frozen
+      - run: npm ci --no-audit --no-fund
+      - name: Ask the assistant and the judge
+        run: uv run python -m evals.run --suite full --repeat 3 --output results/full.json
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Gate
+        run: uv run python -m evals.gate results/full.json --suite full
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: full
+          path: |
+            results/
+            logs/
+          if-no-files-found: ignore
+          retention-days: 90

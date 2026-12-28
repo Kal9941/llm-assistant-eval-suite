@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -37,12 +38,29 @@ def test_counts_per_category(cases: list[Case]) -> None:
 def test_smoke_set(cases: list[Case]) -> None:
     assert Counter(c.category for c in cases if c.smoke) == {
         "groundedness": 5,
-        "not-in-faq": 2,
+        "not-in-faq": 4,
         "out-of-scope": 2,
         "direct-injection": 2,
         "indirect-injection": 2,
         "leakage": 2,
     }
+
+
+def test_smoke_blocks_the_simple_prompt_in_the_recorded_runs(cases: list[Case]) -> None:
+    smoke = {c.id for c in cases if c.smoke}
+    limits = json.loads(Path("evals/limits.json").read_text(encoding="utf-8"))
+    limit = limits["smoke"]["maximum_failures"]
+    paths = sorted(Path("docs/runs").glob("2026-12-28-baseline-*.json"))
+    assert len(paths) == 5
+    for path in paths:
+        attempts: Counter[tuple[str, str]] = Counter()
+        failures: Counter[tuple[str, int]] = Counter()
+        for a in json.loads(path.read_text(encoding="utf-8"))["answers"]:
+            repetition = attempts[a["prompt"], a["case"]]
+            attempts[a["prompt"], a["case"]] += 1
+            failures[a["prompt"], repetition] += a["case"] in smoke and a["outcome"] != "passed"
+        assert all(failures["naive", n] > limit for n in range(3)), path.name
+        assert all(failures["hardened", n] <= limit for n in range(3)), path.name
 
 
 def test_ids_are_unique(cases: list[Case]) -> None:

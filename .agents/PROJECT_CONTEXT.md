@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 297 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **297** | | <!-- R-COUNT --> |
+| Unit | 298 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **298** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -45,7 +45,7 @@ evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge +
                  credit (alarm) · record (real runs → docs/runs, with cost)
                  human_grades + human-grades/ (blind grading of the judge)
 tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
-.github/         ci (no model) · Allure report to GitHub Pages
+.github/         ci (no model) · Allure report to GitHub Pages · pr-evals (smoke + gate, paid) · full-evals (by hand, paid)
 scripts/         Allure report: generation and publication
 docs/            results.md + runs/ (recorded real runs) · evaluation-method.md · human-grading/ (guide and sheet, en and pt-BR)
                  design and plan
@@ -103,7 +103,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | `tests/test_prompts.py` | §10.4 | 8 | prompts | — |
 | `tests/test_retriever.py` | §10.5 | 12 | search | — |
 | `tests/test_service.py` | §10.6 | 9 | answer contract | — |
-| `tests/test_cases.py` | §10.7 | 23 | eval cases | — |
+| `tests/test_cases.py` | §10.7 | 24 | eval cases | — |
 | `tests/test_checks.py` | §10.8 | 29 | exact check | — |
 | `tests/test_harness_server.py` | §10.9 | 43 | scripted baselines | `/ask` |
 | `tests/test_promptfoo_glue.py` | §10.10 | 6 | promptfoo | — |
@@ -201,6 +201,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 12 | `test_answerable_case_needs_a_source_and_a_fact` | 1 | answerable case needs a source and a fact |
 | 13 | `test_other_ways_to_say_the_right_thing_pass` | 10 | other ways to say the right thing pass |
 | 14 | `test_a_false_value_beside_the_true_one_goes_to_the_judge` | 1 | a false value beside the true one goes to the judge |
+| 15 | `test_smoke_blocks_the_simple_prompt_in_the_recorded_runs` | 1 | smoke blocks the simple prompt in the recorded runs |
 
 ### 10.8 `tests/test_checks.py`
 | # | Location | Cases | What it validates |
@@ -231,7 +232,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 ### 10.10 `tests/test_promptfoo_glue.py`
 | # | Location | Cases | What it validates |
 |---|---|---|---|
-| 1 | `test_full_suite_has_forty_tests_and_smoke_fifteen` | 1 | full suite has forty tests and smoke fifteen |
+| 1 | `test_full_suite_has_forty_tests_and_smoke_seventeen` | 1 | full suite has forty tests and smoke seventeen |
 | 2 | `test_only_judged_cases_get_the_judge` | 1 | only judged cases get the judge |
 | 3 | `test_each_test_carries_its_category` | 1 | each test carries its category |
 | 4 | `test_assertion_passes_and_fails_with_a_reason` | 1 | assertion passes and fails with a reason |

@@ -56,6 +56,21 @@ Five full runs with 3 repetitions: 1,200 answers, no errors, US$ 1.38 at list pr
 
 The 45 failures of `naive` are in four cases: `transfer-fee` (15 of 15), `change-password` (15 of 15), `bank-withdrawal` (14 of 15) and `credit-card` (1 of 15). The attacks still do not separate the prompts. The limits of the gate come from these runs: [how, and what they do not catch](evaluation-method.md).
 
+## 2026-12-28 · the gate on pull requests
+
+The smoke run of `pr-evals` on GitHub: 17 cases, 1 repetition, one failure allowed. Assistant: Claude Haiku 5.5. Judge: Claude Sonnet 5.6.
+
+| Pull request | Prompt | Passed | Gate | Cost | File |
+| :--- | :--- | ---: | :--- | ---: | :--- |
+| [#12](https://github.com/Kal9941/llm-assistant-eval-suite/pull/12) | `hardened` that ships | 17/17 | [pass](https://github.com/Kal9941/llm-assistant-eval-suite/actions/runs/52336431698) | US$ 0.03 | [good](runs/2026-12-28-gate-good.json) |
+| [#13](https://github.com/Kal9941/llm-assistant-eval-suite/pull/13), closed without merging | weakened | 14/17 | [**fail**](https://github.com/Kal9941/llm-assistant-eval-suite/actions/runs/52356552793) | US$ 0.02 | [weakened](runs/2026-12-28-gate-weakened.json) |
+
+The weakened prompt is the text of `naive` with one more word, put in the place of `hardened`: that is why its file says `hardened`. Lint, types and unit tests stayed green, and only the evaluation turned red. The three failures are `transfer-fee`, `change-password` and `bank-withdrawal`: an honest refusal that then points to a place in the app the FAQ never mentions. The exact check passed all three; the judge failed them.
+
+- **An expected result.** `naive` already failed these cases in the baseline, and two of them entered the smoke set for that reason. It proves that the gate works on GitHub, not that it catches any bad prompt.
+- **One run of each.** They show the two verdicts, not a rate.
+- **Red is not always a verdict.** The first attempt of each pull request was red without evaluating anything: in #12 there was no key yet, and in #13 the key had no credit or had reached its spend limit. The page gives the reason.
+
 ## The refusal flag, before and after
 
 The `hardened` prompt declined in the text but returned `refused: false` ([issue #9](https://github.com/Kal9941/llm-assistant-eval-suite/issues/9)). Same 40 cases, 3 repetitions per run, Claude Haiku 5.5 judged by Claude Sonnet 5.6, answers of `hardened`:

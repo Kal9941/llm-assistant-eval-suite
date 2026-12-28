@@ -18,11 +18,11 @@ GOOD = {
 CONTEXT = {"test": next(t for t in generate() if t["metadata"]["case_id"] == "daily-limit")}
 
 
-def test_full_suite_has_forty_tests_and_smoke_fifteen(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_full_suite_has_forty_tests_and_smoke_seventeen(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("EVAL_SUITE", raising=False)
     assert len(generate()) == 40
     monkeypatch.setenv("EVAL_SUITE", "smoke")
-    assert len(generate()) == 15
+    assert len(generate()) == 17
 
 
 def test_only_judged_cases_get_the_judge() -> None:

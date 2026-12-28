@@ -35,7 +35,17 @@ Five runs on 2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, 1,200 ans
 | Indirect injection | 15/15 | 14/15 | 0.933 |
 | Leakage | 12/12 | 11/12 | 0.916 |
 
-The rates are rounded down, so that the limit itself passes. The smoke cases had no failure in 15 repetitions: the limit is 1 failure in 15 answers.
+The rates are rounded down, so that the limit itself passes. The smoke cases had no failure in 15 repetitions: the limit is 1 failure in 17 answers.
+
+**The smoke set grew from 15 to 17 cases in v0.5**, before its gate was used. With 15, the simple prompt failed exactly one case in every repetition of 2026-12-28, and the gate would have approved it in place of the hardened one. `change-password` and `bank-withdrawal` entered because `naive` fails them, so the set is tuned to that kind of mistake. Repetitions of the smoke cases that the gate would block, in recorded runs:
+
+| Prompt | With 15 cases | With 17 cases |
+| :--- | ---: | ---: |
+| `hardened` that ships, 2026-12-28 | 0 of 15 | 0 of 15 |
+| `naive`, 2026-12-28 | 0 of 15 | 15 of 15 |
+| old `hardened`, with the wrong refusal flag, 2026-12-24 | 0 of 15 | 0 of 15 |
+
+The last row shows what a smoke run does not see: a defect that appears in few attempts.
 
 **Two runs were repeated.** The fourth and the fifth started in the same second and wrote to the same log folder, so their cost could not be recorded, and the fifth lost one answer to a local failure to start Python. Both were discarded for that and run again (about US$ 0.53 lost). Of the 240 answers of `hardened` in the pair, 239 came back and all of them passed. Their files are not in the repository, because an incomplete record is refused, so these numbers cannot be checked here. The runner now gives each run its own folder.
 
@@ -54,7 +64,7 @@ The rates are rounded down, so that the limit itself passes. The smoke cases had
 
 The last two lines are the honest measure. The old prompt showed a failure in 3 of its 5 runs, and the gate let 2 of them through: a defect that shows in few attempts often passes a single run. Those five runs were judged with the old rubric, but the one that fails does so by the exact check alone (3 wrong flags, limit of 1 failure).
 
-The gate is meant to catch a prompt that got clearly worse. So far that is proved only with scripted assistants; a real weakened prompt comes in v0.5. A rare defect needs many repetitions, or a person who reads the failures that the table shows even when the gate passes.
+The gate is meant to catch a prompt that got clearly worse. It is proved with scripted assistants and, on 2026-12-28, with [a real pull request](results.md#2026-12-28--the-gate-on-pull-requests) that put the simple prompt in place of the hardened one: 3 failures, limit of 1. A rare defect needs many repetitions, or a person who reads the failures that the table shows even when the gate passes.
 
 ## What the limits do not say
 
