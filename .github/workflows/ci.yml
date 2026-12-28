@@ -75,6 +75,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Scripted answers must get the verdict they deserve
         run: uv run python -m evals.prove
+      - name: The red team must see every leak and no refusal
+        run: uv run python -m evals.redteam.prove
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
