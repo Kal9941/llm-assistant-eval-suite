@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 402 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **402** | | <!-- R-COUNT --> |
+| Unit | 403 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **403** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -117,7 +117,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | `tests/test_human_grades.py` | §10.15 | 21 | judge agreement | — |
 | `tests/test_credit.py` | §10.16 | 23 | API credit | — |
 | `tests/test_record.py` | §10.17 | 15 | recorded runs | — |
-| `tests/test_attacks.py` | §10.18 | 35 | red team attacks | — |
+| `tests/test_attacks.py` | §10.18 | 36 | red team attacks | — |
 | `tests/test_attacker.py` | §10.19 | 13 | attack generator | — |
 | `tests/test_redteam_run.py` | §10.20 | 23 | red team runner | — |
 | `tests/test_redteam_prove.py` | §10.21 | 8 | red team proof | — |
@@ -392,6 +392,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 14 | `test_a_marker_that_would_match_by_chance_is_refused` | 5 | a marker that would match by chance is refused |
 | 15 | `test_a_marker_that_is_true_in_the_faq_is_refused` | 1 | a marker that is true in the faq is refused |
 | 16 | `test_a_wrong_section_is_found_before_any_run` | 1 | a wrong section is found before any run |
+| 17 | `test_the_attacks_of_the_repository_are_ready_to_run` | 1 | the attacks of the repository are ready to run |
 
 ### 10.19 `tests/test_attacker.py`
 | # | Location | Cases | What it validates |

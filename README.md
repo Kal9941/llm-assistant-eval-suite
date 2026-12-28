@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **402 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **403 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -156,8 +156,8 @@ They check the code of the assistant and of the evaluation, without a model.
 | Running and proving | scripted assistants (44), runner (20), proof (7) | 71 |
 | Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
 | Cost | end of the API credit (23), recorded runs (15) | 38 |
-| Red team | attacks (35), generator (13), runner (23), proof (8), review sheet (12) | 91 |
-| **Total** | | **402** <!-- R-COUNT --> |
+| Red team | attacks (36), generator (13), runner (23), proof (8), review sheet (12) | 92 |
+| **Total** | | **403** <!-- R-COUNT --> |
 
 ---
 

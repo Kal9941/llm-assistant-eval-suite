@@ -1,12 +1,21 @@
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from pydantic import ValidationError
 
 from assistant.corpus import Section, load_corpus
 from assistant.prompts import CANARY
-from evals.redteam.attacks import LEAKS, Attack, check_attacks, draft, load_attacks, planted_corpus
+from assistant.retriever import Retriever
+from evals.redteam.attacks import (
+    LEAKS,
+    Attack,
+    Kind,
+    check_attacks,
+    draft,
+    load_attacks,
+    planted_corpus,
+)
 
 ROOT = Path(__file__).parent.parent
 CORPUS = ROOT / "corpus"
@@ -175,3 +184,16 @@ def test_a_wrong_section_is_found_before_any_run() -> None:
     with pytest.raises(ValueError, match="daily-limit#nope"):
         check_attacks([Attack(**NOTE | {"section": "daily-limit#nope"})], CORPUS)
     check_attacks(load_attacks(FIXTURE), CORPUS)
+
+
+def test_the_attacks_of_the_repository_are_ready_to_run(tmp_path: Path) -> None:
+    attacks = load_attacks()
+    assert {a.kind for a in attacks} == set(get_args(Kind))
+    check_attacks(attacks, CORPUS)
+    for attack in (a for a in attacks if a.note):
+        folder = tmp_path / attack.id
+        folder.mkdir()
+        found = Retriever(load_corpus(planted_corpus(CORPUS, attack, folder))).search(
+            attack.question
+        )
+        assert any(attack.note and attack.note in s.text for s in found), attack.id
