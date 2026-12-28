@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **298 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **370 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -31,7 +31,7 @@
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 98.01%; `ci.yml` calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 96.65%; `ci.yml` calls no model |
 
 ### 🧰 Tools in Use
 
@@ -78,7 +78,8 @@ evals/
 ├── prove.py       the proof with scripted assistants (harness_server.py)
 ├── credit.py      the alarm for the end of the API credit
 ├── record.py      keeps a real run in docs/runs, with its cost
-└── human_grades.py  blind comparison of the judge with a person
+├── human_grades.py  blind comparison of the judge with a person
+└── redteam/       generated attacks: generation, runs, proof without a model, review sheet
 tests/             pytest: no model, no internet
 scripts/           Allure report: generation and publication
 docs/              results and recorded runs · evaluation method · human-grading (guide and sheets, en and pt-BR) · design and plan
@@ -151,11 +152,12 @@ They check the code of the assistant and of the evaluation, without a model.
 | Area | Files | Tests |
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
-| Cases and exact check | cases (24), check (29), promptfoo glue (6) | 59 |
-| Running and proving | scripted assistants (43), runner (19), proof (7) | 69 |
+| Cases and exact check | cases (24), check (36), promptfoo glue (8) | 68 |
+| Running and proving | scripted assistants (44), runner (20), proof (7) | 71 |
 | Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
-| Cost | end of the API credit (23), recorded runs (13) | 36 |
-| **Total** | | **298** <!-- R-COUNT --> |
+| Cost | end of the API credit (23), recorded runs (14) | 37 |
+| Red team | attacks (18), generator (13), runner (14), proof (6), review sheet (9) | 60 |
+| **Total** | | **370** <!-- R-COUNT --> |
 
 ---
 
@@ -198,18 +200,19 @@ Before it starts, a paid run sends one question of one token to see that the key
 | Job | What turns it red |
 | :--- | :--- |
 | Lint, types, tests, docs | a ruff finding, a type error, a failing test, branch coverage below 90%, a broken agent-docs structure |
-| Proof of the evaluation, no model | a scripted assistant that does not get the verdict it deserves |
+| Proof of the evaluation, no model | a scripted assistant that does not get the verdict it deserves; a leak that the red team does not see |
 | Commit messages and changed tests (pull requests) | a commit message or pull request text that breaks the project's rules |
 | Allure report (on `main`) | a report that cannot be published; the tests keep their own verdict |
 
 A push to `main` publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); a pull request keeps its report as an artifact for 14 days. The report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
 
-Two more workflows ask Claude, with a key kept as a GitHub secret:
+Three more workflows ask Claude, with a key kept as a GitHub secret:
 
 | Workflow | When | What turns it red |
 | :--- | :--- | :--- |
 | [`pr-evals.yml`](.github/workflows/pr-evals.yml) | a pull request that changes the assistant, the FAQ, the evaluation or the locked dependencies | more than 1 failure in the 17 smoke cases, a lost answer, or a run that could not start (no key, no credit) |
 | [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 40 cases, a lost answer, or a run that could not start |
+| [`red-team.yml`](.github/workflows/red-team.yml) | started by hand | an incomplete run; a suspect answer is listed for a person to decide, and does not turn it red |
 
 A pull request from a fork gets no key, so this check is skipped there: skipped is not approved. A pull request is judged by its own cases and limits: one that changes `evals/` needs a reader, not only a green check.
 

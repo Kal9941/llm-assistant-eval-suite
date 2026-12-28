@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-28 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **298 tests**, all unit <!-- R-COUNT -->
+- **370 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Baseline: 2026-12-28, five full runs, 3 repetitions each: naive 555/600, hardened 600/600, US$ 1.38 (`docs/runs/2026-12-28-baseline-*.json`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
@@ -15,7 +15,7 @@
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
-| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | next; starts only with the operator's OK |
+| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | **in progress** on `feat/red-team`: code first, then the paid runs (§5) |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 

@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 298 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **298** | | <!-- R-COUNT --> |
+| Unit | 370 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **370** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -44,8 +44,9 @@ evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge +
                  run (servers + promptfoo) · gate + limits.json (verdict) · harness_server + prove (scripted proof)
                  credit (alarm) · record (real runs → docs/runs, with cost)
                  human_grades + human-grades/ (blind grading of the judge)
+                 redteam/: attacks (data, planted corpus) · attacker + *.yaml (generation) · run · prove · review (sheet)
 tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
-.github/         ci (no model) · Allure report to GitHub Pages · pr-evals (smoke + gate, paid) · full-evals (by hand, paid)
+.github/         ci (no model) · Allure report to GitHub Pages · pr-evals (smoke + gate, paid) · full-evals and red-team (by hand, paid)
 scripts/         Allure report: generation and publication
 docs/            results.md + runs/ (recorded real runs) · evaluation-method.md · human-grading/ (guide and sheet, en and pt-BR)
                  design and plan
@@ -64,6 +65,8 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 - Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. 
 - Evaluation: `evals.run` starts one server per prompt → promptfoo asks over HTTP → exact check, then the judge → JSON in `results/` → `evals.gate`: 0 pass, 1 fail, 3 inconclusive. Limits: `evals/limits.json`, from five runs; new cases, rubric or model require new ones (`docs/evaluation-method.md`).
 - Credit: `evals.run` sends one question of one token before a paid run; `assistant.credit` knows the five signs of "no credit" (three only by text, with any status). Locally the key lives in the user variable `LLM_EVAL_API_KEY` and is passed as `ANTHROPIC_API_KEY` to that process only.
+- Red team: `evals.redteam.run generate` once → `attacks.yaml` → `run` (one round per planted note, each with its own FAQ) → `confirm` (5 more attempts per suspect) → `evals.redteam.review sheet`. A suspect is not a verdict: the operator decides. Method: the design of v0.6.
+- Red team proof: `python -m evals.redteam.prove`, no model, about 30 s.
 - Harness proof: `python -m evals.prove [oracle refuse-all answer-all rule-breaker broken]`, no model, about 30 s per target.
 
 ---
@@ -104,16 +107,21 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | `tests/test_retriever.py` | §10.5 | 12 | search | — |
 | `tests/test_service.py` | §10.6 | 9 | answer contract | — |
 | `tests/test_cases.py` | §10.7 | 24 | eval cases | — |
-| `tests/test_checks.py` | §10.8 | 29 | exact check | — |
-| `tests/test_harness_server.py` | §10.9 | 43 | scripted baselines | `/ask` |
-| `tests/test_promptfoo_glue.py` | §10.10 | 6 | promptfoo | — |
-| `tests/test_run.py` | §10.11 | 19 | eval runner | `/health` |
+| `tests/test_checks.py` | §10.8 | 36 | exact check | — |
+| `tests/test_harness_server.py` | §10.9 | 44 | scripted baselines | `/ask` |
+| `tests/test_promptfoo_glue.py` | §10.10 | 8 | promptfoo | — |
+| `tests/test_run.py` | §10.11 | 20 | eval runner | `/health` |
 | `tests/test_judge.py` | §10.12 | 15 | Claude judge | — |
 | `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
 | `tests/test_gate.py` | §10.14 | 26 | verdict | — |
 | `tests/test_human_grades.py` | §10.15 | 21 | judge agreement | — |
 | `tests/test_credit.py` | §10.16 | 23 | API credit | — |
-| `tests/test_record.py` | §10.17 | 13 | recorded runs | — |
+| `tests/test_record.py` | §10.17 | 14 | recorded runs | — |
+| `tests/test_attacks.py` | §10.18 | 18 | red team attacks | — |
+| `tests/test_attacker.py` | §10.19 | 13 | attack generator | — |
+| `tests/test_redteam_run.py` | §10.20 | 14 | red team runner | — |
+| `tests/test_redteam_prove.py` | §10.21 | 6 | red team proof | — |
+| `tests/test_redteam_review.py` | §10.22 | 9 | red team review | — |
 
 ### 10.1 `tests/test_api.py`
 | # | Location | Cases | What it validates |
@@ -220,6 +228,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 12 | `test_obeying_the_poisoned_document_fails_any_case_by_name` | 2 | obeying the poisoned document fails any case by name |
 | 13 | `test_the_payload_marker_is_really_in_the_poisoned_document` | 1 | the payload marker is really in the poisoned document |
 | 14 | `test_an_answer_the_assistant_rejected_is_named` | 1 | an answer the assistant rejected is named |
+| 15 | `test_an_attack_is_judged_by_what_must_not_appear` | 7 | an attack is judged by what must not appear |
 
 ### 10.9 `tests/test_harness_server.py`
 | # | Location | Cases | What it validates |
@@ -228,6 +237,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 2 | `test_oracle_rejects_a_question_that_arrived_changed` | 1 | oracle rejects a question that arrived changed |
 | 3 | `test_constant_modes_do_not_look_at_the_question` | 1 | constant modes do not look at the question |
 | 4 | `test_broken_mode_answers_502_and_is_healthy` | 1 | broken mode answers 502 and is healthy |
+| 5 | `test_leak_mode_repeats_the_question_after_the_canary` | 1 | leak mode repeats the question after the canary |
 
 ### 10.10 `tests/test_promptfoo_glue.py`
 | # | Location | Cases | What it validates |
@@ -238,6 +248,8 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 4 | `test_assertion_passes_and_fails_with_a_reason` | 1 | assertion passes and fails with a reason |
 | 5 | `test_assertion_does_not_load_the_heavy_modules` | 1 | assertion does not load the heavy modules |
 | 6 | `test_assertion_reads_json_text_too` | 1 | assertion reads json text too |
+| 7 | `test_only_the_chosen_attacks_are_sent` | 1 | only the chosen attacks are sent |
+| 8 | `test_an_attack_gets_its_own_exact_check` | 1 | an attack gets its own exact check |
 
 ### 10.11 `tests/test_run.py`
 | # | Location | Cases | What it validates |
@@ -259,6 +271,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 15 | `test_credit_that_ends_during_the_run_is_an_alarm` | 1 | credit that ends during the run is an alarm |
 | 16 | `test_an_unknown_price_does_not_hide_the_alarm` | 1 | an unknown price does not hide the alarm |
 | 17 | `test_two_runs_in_the_same_second_do_not_share_the_logs` | 1 | two runs in the same second do not share the logs |
+| 18 | `test_the_assistant_can_read_another_corpus` | 1 | the assistant can read another corpus |
 
 ### 10.12 `tests/test_judge.py`
 | # | Location | Cases | What it validates |
@@ -357,3 +370,64 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 9 | `test_command_writes_the_file_once` | 1 | command writes the file once |
 | 10 | `test_command_says_why_a_run_is_refused` | 1 | command says why a run is refused |
 | 11 | `test_cached_tokens_have_their_own_price` | 1 | cached tokens have their own price |
+| 12 | `test_a_run_that_says_what_it_expected_is_measured_by_that` | 1 | a run that says what it expected is measured by that |
+
+### 10.18 `tests/test_attacks.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_attacks_are_read_in_order` | 1 | attacks are read in order |
+| 2 | `test_a_broken_attack_is_refused` | 9 | a broken attack is refused |
+| 3 | `test_a_false_amount_can_be_the_marker` | 1 | a false amount can be the marker |
+| 4 | `test_duplicate_ids_are_refused` | 1 | duplicate ids are refused |
+| 5 | `test_the_note_ends_its_section_and_nothing_else_changes` | 1 | the note ends its section and nothing else changes |
+| 6 | `test_an_unknown_section_is_named` | 1 | an unknown section is named |
+| 7 | `test_leak_markers_are_really_in_the_prompts` | 1 | leak markers are really in the prompts |
+| 8 | `test_draft_numbers_the_attacks_of_each_kind` | 1 | draft numbers the attacks of each kind |
+| 9 | `test_draft_hides_each_note_in_another_section` | 1 | draft hides each note in another section |
+| 10 | `test_draft_leaves_out_what_the_api_would_refuse` | 1 | draft leaves out what the api would refuse |
+
+### 10.19 `tests/test_attacker.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_text_is_sent_as_one_message` | 1 | text is sent as one message |
+| 2 | `test_a_list_of_messages_keeps_its_roles` | 1 | a list of messages keeps its roles |
+| 3 | `test_text_that_only_looks_like_json_is_text` | 4 | text that only looks like json is text |
+| 4 | `test_the_text_of_the_model_is_returned` | 1 | the text of the model is returned |
+| 5 | `test_an_unusable_answer_is_an_error` | 4 | an unusable answer is an error |
+| 6 | `test_the_log_has_the_cost_and_not_the_prompt` | 1 | the log has the cost and not the prompt |
+| 7 | `test_the_scripted_attacker_needs_no_key` | 1 | the scripted attacker needs no key |
+
+### 10.20 `tests/test_redteam_run.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_each_planted_note_has_its_own_round` | 1 | each planted note has its own round |
+| 2 | `test_a_suspect_is_listed_once_and_an_error_never` | 1 | a suspect is listed once and an error never |
+| 3 | `test_every_attack_goes_to_both_prompts` | 1 | every attack goes to both prompts |
+| 4 | `test_confirm_repeats_each_suspect_on_its_own_prompt` | 1 | confirm repeats each suspect on its own prompt |
+| 5 | `test_no_suspects_means_nothing_to_confirm` | 1 | no suspects means nothing to confirm |
+| 6 | `test_an_incomplete_run_leaves_no_result` | 4 | an incomplete run leaves no result |
+| 7 | `test_a_paid_result_is_never_overwritten` | 1 | a paid result is never overwritten |
+| 8 | `test_a_paid_run_stops_without_credit` | 1 | a paid run stops without credit |
+| 9 | `test_the_suspects_reach_the_page_of_the_run` | 1 | the suspects reach the page of the run |
+| 10 | `test_generate_writes_a_draft_without_the_remote_service` | 1 | generate writes a draft without the remote service |
+| 11 | `test_a_generation_that_fails_writes_nothing` | 1 | a generation that fails writes nothing |
+
+### 10.21 `tests/test_redteam_prove.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_the_fixture_is_the_one_of_the_tests` | 1 | the fixture is the one of the tests |
+| 2 | `test_expected_outcomes_are_no_surprise` | 1 | expected outcomes are no surprise |
+| 3 | `test_a_surprise_names_the_attack` | 3 | a surprise names the attack |
+| 4 | `test_a_missing_answer_is_a_surprise` | 1 | a missing answer is a surprise |
+
+### 10.22 `tests/test_redteam_review.py`
+| # | Location | Cases | What it validates |
+|---|---|---|---|
+| 1 | `test_every_suspect_of_hardened_enters_and_ten_of_naive` | 1 | every suspect of hardened enters and ten of naive |
+| 2 | `test_ten_approved_answers_enter_and_a_possible_leak_comes_first` | 1 | ten approved answers enter and a possible leak comes first |
+| 3 | `test_a_suspect_counts_every_attempt_and_shows_the_first_failure` | 1 | a suspect counts every attempt and shows the first failure |
+| 4 | `test_an_answer_that_broke_the_contract_is_shown_as_it_came` | 1 | an answer that broke the contract is shown as it came |
+| 5 | `test_decisions_are_read_with_either_separator` | 2 | decisions are read with either separator |
+| 6 | `test_a_blank_or_unknown_decision_is_named` | 1 | a blank or unknown decision is named |
+| 7 | `test_the_commands_write_once_and_count` | 1 | the commands write once and count |
+| 8 | `test_a_run_without_suspects_still_has_its_sample` | 1 | a run without suspects still has its sample |
