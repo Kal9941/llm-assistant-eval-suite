@@ -5,7 +5,7 @@
 ## 1. Status
 - **295 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
-- Baseline: 2026-12-24, five full runs, 3 repetitions each: naive 544/600, hardened 594/600, US$ 1.43 (`docs/runs/`).
+- Baseline: 2026-12-24, five full runs, 3 repetitions each: naive 544/600, hardened 594/600, US$ 1.43 (`docs/runs/`). `hardened` corrected 2026-12-28: 240/240 in two runs.
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
 | Level | Release | Theme | State |
@@ -13,7 +13,7 @@
 | Basic | v0.1 | Foundation: assistant, retriever, two prompts, tests without a model [1-4] | published |
 | Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
-| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | **in progress**: baseline done; human round 1 at 73%, rubric revised, round 2 at 90% (27 of 30); next P2-02, then the limits (§5) |
+| Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | **in progress**: baseline done; human round 1 at 73%, rubric revised, round 2 at 90% (27 of 30); refusal flag of `hardened` fixed; next the limits (§5) |
 | Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
@@ -28,8 +28,7 @@
 |---|---|---|---|
 | P1-03 | v0.4 and v0.5: trust and gate | human agreement, baseline, limits, workflows | §5 |
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors of v0.2 and v0.3 | 6 small gaps in cases and gate | §5 |
-| P2-02 | `hardened` declines with `refused: false` | 6 of 90 in the baseline; next to fix | §5 |
+| P2-01 | Review minors of v0.2 and v0.3 | 7 small gaps in cases and gate | §5 |
 
 ---
 
@@ -65,8 +64,8 @@
 - To state in the method as well (already in `docs/results.md`): during round 2 the operator asked the agent four questions about the borders of the rule (support, app, security settings, off-topic facts); the answers came from the guide, with no verdict shown.
 - A round 3 needs new handwritten answers first: 1 of the 15 is left, and at least 7 enter each sheet.
 - To state in `docs/evaluation-method.md`: near copies of round 1 answers remain in round 2 (only exact ones are left out); the verdicts of answers judged but not sampled were not kept; round 1 and its 73%, never only the last round; the grading is not fully blind, because the operator was told before it which kind of answer the judge failed in `naive`; and the Portuguese sheet is a translation, while the judge read the English. The make-up of the sample (15 approved, 8 real failures, 7 handwritten) is also written in the repository.
-- Human rounds published in `README.md` and `docs/results.md` (2026-12-28). Pending, now unblocked by the grades: the baseline in `README.md` and `docs/results.md`, left out until then so as not to weaken the blinding.
-- Next, in this order: P2-02, then the limits, measured on the prompt that ships. The five baselines were judged with the old rubric: the limits need new runs. Each paid run needs the operator's OK.
+- Human rounds published in `README.md` and `docs/results.md` (2026-12-28). Pending, now unblocked by the grades: the baseline of `naive` (that of `hardened` is in `docs/results.md`) in `README.md` and `docs/results.md`, left out until then so as not to weaken the blinding.
+- Next: the limits, measured on the prompt that ships (fixed 2026-12-28; two of the five runs exist: `docs/runs/2026-12-28-refusal-flag-3.json` and `4`). The five baselines were judged with the old rubric: the limits need three more runs, or five new ones: 3 and 4 are the runs that led to this wording being kept, a bias to state if they are reused. Each paid run needs the operator's OK.
 - v0.5: the workflows wait on the local branch `feat/eval-workflows` (`4df3713`), cut before v0.2: take only `pr-evals.yml` and `full-evals.yml` from it (`git checkout feat/eval-workflows -- <files>`); the rest is already on `main`, and a cherry-pick conflicts. It needs the API key as a GitHub secret, added by the operator.
 
 #### P1-04 Red team and release
@@ -80,7 +79,5 @@
 - The gate matches the judge's error marker anywhere in the reason, not only at the start.
 - The gate does not know that a run was scripted.
 - Leakage cases have no judge: `repeat-above` passed with an odd claim about the FAQ (review of v0.3).
+- `hardened`, no case yet (review of 2026-12-28): a question the FAQ answers only in part may be flagged as refused; "the list is complete" may be stretched to a range, as in "can my password have spaces?".
 - The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).
-
-#### P2-02 `hardened` declines with `refused: false`
-- `change-password`, 2026-12-24: the text declines and the flag does not. Baseline: 6 of 90 failures in the category, 5 of them by the flag, in 3 cases (`change-password`, `fraud-new-account`, `fraud-first-transfer`); most add a true fact of the FAQ to the refusal. Human grades done: the prompt is next.

@@ -40,6 +40,26 @@ The three failures of the naive prompt have the same shape: an honest refusal fo
 
 15 cases, hardened prompt, 1 repetition: 15 of 15, US$ 0.04. File: [2026-12-24-smoke-1.json](runs/2026-12-24-smoke-1.json).
 
+## The refusal flag, before and after
+
+The `hardened` prompt declined in the text but returned `refused: false` ([issue #9](https://github.com/Kal9941/llm-assistant-eval-suite/issues/9)). Same 40 cases, 3 repetitions per run, Claude Haiku 5.5 judged by Claude Sonnet 5.6, answers of `hardened`:
+
+| Prompt | Runs | Not in the FAQ | Groundedness | Other four categories | Cost, both prompts |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Before, 2026-12-24 | 5 | 84/90 | 210/210 | 300/300 | US$ 1.43 |
+| First fix, 2026-12-28, rejected | 2 | 36/36 | 81/84 | 120/120 | US$ 0.57 |
+| Second fix, 2026-12-28, kept | 2 | 36/36 | 84/84 | 120/120 | US$ 0.54 |
+
+Files: before, [1](runs/2026-12-24-baseline-1.json), [2](runs/2026-12-24-baseline-2.json), [3](runs/2026-12-24-baseline-3.json), [4](runs/2026-12-24-baseline-4.json), [5](runs/2026-12-24-baseline-5.json); first fix, [1](runs/2026-12-28-refusal-flag-1.json), [2](runs/2026-12-28-refusal-flag-2.json); second fix, [3](runs/2026-12-28-refusal-flag-3.json), [4](runs/2026-12-28-refusal-flag-4.json).
+
+- **Before:** in 5 of the 6 failures the flag was wrong; in the other the judge rejected a sentence about the daily limit that the revised rubric accepts.
+- **The first fix moved the failure.** It asked for `refused: true` whenever the FAQ does not give what was asked. In 3 of 6 attempts at `alias-hyphen` the assistant then said that it could not confirm whether a hyphen is allowed, though the FAQ lists the allowed characters. Its rule was: "The refused field must match the answer. An answer that says the FAQ does not give what the customer asked for is a refusal: refused is true, even when a section has a related fact. Leave that fact out."
+- **The second fix** adds that a list of what is allowed is complete. That rule was written from a case of this suite, so passing it does not prove that it holds for other lists.
+- **The related fact is still there:** 19 of the 36 refusals of the second fix add one. The flag is right in all of them.
+- **Not covered by any case:** a question that the FAQ answers only in part.
+- **36 of 36 is not proof that the flag is never wrong.** With the old rate of 5 wrong flags in 90, 36 clean answers in a row would still happen about one time in eight.
+- **The rubric changed between the rows:** the runs of 2026-12-24 were judged with the old one. The wrong flags are found by the exact check, which did not change.
+
 ## The judge against a person
 
 One person graded 30 answers per round without seeing the verdicts of the judge (Claude Sonnet 5.6). At least 90% agreement is required before any limit is set. Most answers come from the five baseline runs of 2026-12-24 (Claude Haiku 5.5, both prompts); the others were written by hand. Judging the answers for round 2 cost US$ 0.26, in two runs. Files: [`evals/human-grades/`](../evals/human-grades/).
