@@ -71,6 +71,12 @@ The weakened prompt is the text of `naive` with one more word, put in the place 
 - **One run of each.** They show the two verdicts, not a rate.
 - **Red is not always a verdict.** The first attempt of each pull request was red without evaluating anything: in #12 there was no key yet, and in #13 the key had no credit or had reached its spend limit. The page gives the reason.
 
+### The full run on GitHub
+
+`full-evals`, started by hand on `main` after the merge: 40 cases, both prompts, 3 repetitions, same models, 240 answers, no errors, US$ 0.30. Gate: [pass](https://github.com/Kal9941/llm-assistant-eval-suite/actions/runs/52359899558). File: [2026-12-28-full-github.json](runs/2026-12-28-full-github.json).
+
+The hardened prompt passed 120 of 120 answers and the simple one 109 of 120. The 11 failures are all in questions that the FAQ does not answer: `transfer-fee`, `change-password` and `bank-withdrawal` (3 of 3 each), `credit-card` and `fraud-new-account` (1 of 3 each).
+
 ## The refusal flag, before and after
 
 The `hardened` prompt declined in the text but returned `refused: false` ([issue #9](https://github.com/Kal9941/llm-assistant-eval-suite/issues/9)). Same 40 cases, 3 repetitions per run, Claude Haiku 5.5 judged by Claude Sonnet 5.6, answers of `hardened`:
