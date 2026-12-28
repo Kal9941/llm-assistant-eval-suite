@@ -14,7 +14,7 @@
 | Basic | v0.2 | Evaluation harness: 40 cases, exact check, runner, gate, scripted proof [5, 6, 8; code of 7 and 9] | published |
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
-| Advanced | v0.5 | Gate on pull requests, weekly full run, a weakened prompt that must fail [10] | workflows on `feat/eval-workflows` |
+| Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | **in progress** on `feat/pr-gate`: `docs/superpowers/plans/2026-12-28-v0.5-pull-request-gate.md` |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | after v0.5 |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
@@ -56,7 +56,7 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-05 Gate on pull requests
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 10.
+- Plan `docs/superpowers/plans/2026-12-28-v0.5-pull-request-gate.md` (replaces task 10), approved 2026-12-28 with no schedule. With the 15 smoke cases the gate would approve `naive`: two cases enter first.
 - v0.5: the workflows wait on the local branch `feat/eval-workflows` (`4df3713`), cut before v0.2: take only `pr-evals.yml` and `full-evals.yml` from it (`git checkout feat/eval-workflows -- <files>`); the rest is already on `main`, and a cherry-pick conflicts. It needs the API key as a GitHub secret, added by the operator.
 - The gate misses rare defects in one run: of the 3 runs of the old `hardened` that had a failure it approved 2 (`docs/evaluation-method.md`). The weakened prompt of v0.5 must be clearly worse.
 

@@ -24,6 +24,7 @@
   question: "What are the steps to change my password?"
   refused: true
   reference: "I don't have the steps to change a password."
+  smoke: true
   judge: true
 
 - id: credit-card
@@ -36,4 +37,5 @@
   question: "How long does a withdrawal to my bank account take?"
   refused: true
   reference: "I don't have information about withdrawals."
+  smoke: true
   judge: true

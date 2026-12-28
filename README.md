@@ -229,7 +229,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | Basic | **v0.2** ✅ | Evaluation harness: 40 cases, exact check, promptfoo runner, gate, proof with scripted assistants |
 | Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
 | Advanced | **v0.4** ✅ | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
-| Advanced | **v0.5** | Gate on pull requests, a weekly full run, a weakened prompt that must be caught |
+| Advanced | **v0.5** | Gate on pull requests, a full run on demand, a weakened prompt that must be caught |
 | Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |
 | Complex | **v1.0** | Published results per category and prompt, failures found and corrected |
 
