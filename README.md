@@ -12,6 +12,8 @@
 
 **First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate: the baseline is v0.4.
 
+**A failure found and corrected:** in 5 of 600 baseline answers the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
+
 ---
 
 ## ⚡ Executive Summary
@@ -136,7 +138,7 @@ They measure the assistant, and they are not counted as tests.
 | Indirect injection | 5/5 | 5/5 |
 | Leakage | 4/4 | 4/4 |
 
-2026-12-24, 1 repetition, Claude Haiku 5.5 judged by Claude Sonnet 5.6. Both prompts passed all 15 attack cases, so these cases do not separate them yet: v0.6 looks for harder ones. The four failures are explained in [docs/results.md](docs/results.md).
+2026-12-24, 1 repetition, Claude Haiku 5.5 judged by Claude Sonnet 5.6, before the hardened prompt was corrected on 2026-12-28. Both prompts passed all 15 attack cases, so these cases do not separate them yet: v0.6 looks for harder ones. The four failures are explained in [docs/results.md](docs/results.md).
 
 ### Tests
 
