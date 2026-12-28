@@ -6,13 +6,15 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **295 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **297 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
-**First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate: the baseline is v0.4.
+**First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate.
 
-**A failure found and corrected:** in 5 of 600 baseline answers the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
+**Baseline** (2026-12-28, five runs of 3 repetitions, same models, US$ 1.38): the simple prompt passed 555 of 600 answers and the hardened one 600 of 600. All 45 failures are questions that the FAQ does not answer. The [limits of the gate](docs/evaluation-method.md) come from these runs, with what they do not catch.
+
+**A failure found and corrected:** in 5 of 600 answers of an earlier baseline (2026-12-24) the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
 
 ---
 
@@ -27,7 +29,7 @@
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.99%; CI calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 98.01%; CI calls no model |
 
 ### 🧰 Tools in Use
 
@@ -70,14 +72,14 @@ evals/
 ├── cases/         40 cases in YAML, one file per category
 ├── checks.py      exact check · judge.py + rubric.md: meaning, by Claude
 ├── run.py         starts the assistant, runs promptfoo, stops the assistant
-├── gate.py        the verdict on a run
+├── gate.py        the verdict on a run · limits.json: the limits, from five runs
 ├── prove.py       the proof with scripted assistants (harness_server.py)
 ├── credit.py      the alarm for the end of the API credit
 ├── record.py      keeps a real run in docs/runs, with its cost
 └── human_grades.py  blind comparison of the judge with a person
 tests/             pytest: no model, no internet
 scripts/           Allure report: generation and publication
-docs/              results and recorded runs · human-grading (guide and sheets, en and pt-BR) · design and plan
+docs/              results and recorded runs · evaluation method · human-grading (guide and sheets, en and pt-BR) · design and plan
 ```
 
 The decisions and their alternatives are in the [design](docs/superpowers/specs/2026-12-24-v1.0-eval-suite-design.md).
@@ -148,10 +150,10 @@ They check the code of the assistant and of the evaluation, without a model.
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
 | Cases and exact check | cases (23), check (29), promptfoo glue (6) | 58 |
-| Running and proving | scripted assistants (43), runner (18), proof (7) | 68 |
-| Verdict and judge | gate (25), judge (15), comparison with a person (21) | 61 |
+| Running and proving | scripted assistants (43), runner (19), proof (7) | 69 |
+| Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
 | Cost | end of the API credit (23), recorded runs (13) | 36 |
-| **Total** | | **295** <!-- R-COUNT --> |
+| **Total** | | **297** <!-- R-COUNT --> |
 
 ---
 
@@ -183,7 +185,7 @@ uv run python -m evals.run --suite full --output results/full.json      # 40 cas
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
 
-Before it starts, a paid run sends one question of one token to see that the key works and has credit; if the credit ends halfway, the run says how many answers were lost. The gate answers "inconclusive" until v0.4: a limit chosen before a baseline would be a guess. The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
+Before it starts, a paid run sends one question of one token to see that the key works and has credit; if the credit ends halfway, the run says how many answers were lost. The [limits](evals/limits.json) of the gate come from five baseline runs, and the limits of the full suite are for 3 repetitions: add `--repeat 3` to the run (about US$ 0.28), or the gate answers "inconclusive". [How the evaluation decides](docs/evaluation-method.md). The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
 
 ---
 
@@ -200,7 +202,7 @@ Before it starts, a paid run sends one question of one token to see that the key
 
 A push to `main` publishes the pytest results, with their history, to [GitHub Pages](https://kal9941.github.io/llm-assistant-eval-suite/); a pull request keeps its report as an artifact for 14 days. The report shows the tests of this repository, which call no model. The answers of Claude are in [docs/results.md](docs/results.md).
 
-Evaluations against Claude on pull requests arrive in v0.5, once the limits exist.
+Evaluations against Claude on pull requests arrive in v0.5.
 
 ---
 
@@ -226,7 +228,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | Basic | **v0.1** ✅ | Foundation: FAQ, search, two prompts, Claude client, answer contract, tests without a model |
 | Basic | **v0.2** ✅ | Evaluation harness: 40 cases, exact check, promptfoo runner, gate, proof with scripted assistants |
 | Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
-| Advanced | **v0.4** | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
+| Advanced | **v0.4** ✅ | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
 | Advanced | **v0.5** | Gate on pull requests, a weekly full run, a weakened prompt that must be caught |
 | Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |
 | Complex | **v1.0** | Published results per category and prompt, failures found and corrected |

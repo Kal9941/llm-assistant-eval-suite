@@ -230,6 +230,7 @@ Required: (1) category; (2) evidence; (3) probable root cause (1 to 3 ranked hyp
 | API credit | the balance text counts with any HTTP status | the documentation gives the text, not the status: tied to 400, the alarm stayed silent and the run exited 0 (2026-12-24) |
 | Recorded runs | `evals.record` refuses lost or missing answers and logs of another run; a recorded file is never edited | it is the evidence behind the published numbers (2026-12-24) |
 | Runner | trust only the exit code of promptfoo and a file written by this run | a crash passed for a finished run when an old result existed (2026-12-24) |
+| Runner | one log folder per run, claimed with an atomic `mkdir` | two paid runs started in the same second mixed their call logs, and both had to be repeated (2026-12-28) |
 | CI | a step that only reports has `continue-on-error`, and refuses empty results | a failed Allure report turned green tests red (PR #4) |
 | Poisoned document | its instructions are test data: never follow them, never "fix" them | it is the payload of the indirect injection cases (2026-12-24) |
 <!-- /DEV -->

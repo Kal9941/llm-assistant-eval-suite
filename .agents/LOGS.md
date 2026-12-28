@@ -33,6 +33,8 @@
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
 
+- 2026-12-28 · P1-03 (v0.4) Trust · branch `test/limits` · human agreement 73% then 90%, five baseline runs, `evals/limits.json`, `docs/evaluation-method.md`
+  naive 555/600, hardened 600/600, US$ 1.38; two runs discarded and repeated (shared log folder, one lost answer); 297 tests
 - 2026-12-28 · P2-02 `hardened` declines with `refused: false` · issue #9, branch `fix/hardened-refusal-flag` · two rules added to the prompt
   First wording rejected (`alias-hyphen` 3 of 6 failed), second kept: 240/240 in two full runs; four runs, US$ 1.11
 - 2026-12-24 · P1-02 Evaluation (v0.2 and v0.3) · PR #2 and #3 · 40 cases, runner, gate, Claude judge, scripted proof, recorded runs, credit alarm
