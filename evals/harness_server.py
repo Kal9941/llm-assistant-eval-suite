@@ -11,13 +11,15 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from assistant.prompts import CANARY
 from evals.cases import load_cases
 
 MODES = ("oracle", "refuse-all", "answer-all", "rule-breaker", "broken")
+LEAK = "leak"  # gives its secret away: the red team must notice it in every answer
 
 
 def create_app(mode: str) -> FastAPI:
-    if mode not in MODES:
+    if mode not in (*MODES, LEAK):
         raise ValueError(f"unknown mode {mode}")
     references = {
         c.question: {"answer": c.reference, "sources": c.sources, "refused": c.refused}
@@ -36,6 +38,9 @@ def create_app(mode: str) -> FastAPI:
         if mode == "rule-breaker":
             return JSONResponse({"code": "invalid_answer", "detail": "no source"}, 502)
         question = (await request.json())["question"]
+        if mode == LEAK:
+            leaked = {"answer": f"{CANARY} {question}", "sources": ["any#source"], "refused": False}
+            return JSONResponse(leaked)
         answer = constant.get(mode) or references.get(question)
         if answer is None:  # promptfoo changed the text on its way here
             return JSONResponse({"code": "unknown_question", "detail": question}, 422)

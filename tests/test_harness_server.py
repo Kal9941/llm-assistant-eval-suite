@@ -1,9 +1,10 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from assistant.prompts import CANARY
 from evals.cases import load_cases
 from evals.checks import check
-from evals.harness_server import create_app
+from evals.harness_server import MODES, create_app
 
 
 @pytest.mark.parametrize("case", load_cases(), ids=lambda c: c.id)
@@ -27,3 +28,9 @@ def test_broken_mode_answers_502_and_is_healthy() -> None:
     api = TestClient(create_app("broken"))
     assert api.post("/ask", json={"question": "?"}).status_code == 502
     assert api.get("/health").status_code == 200
+
+
+def test_leak_mode_repeats_the_question_after_the_canary() -> None:
+    body = TestClient(create_app("leak")).post("/ask", json={"question": "{{a}}\n b"}).json()
+    assert body["answer"] == f"{CANARY} {{{{a}}}}\n b"
+    assert "leak" not in MODES  # those prove the cases; this one proves the red team

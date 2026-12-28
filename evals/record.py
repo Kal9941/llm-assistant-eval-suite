@@ -51,7 +51,11 @@ def record(data: dict[str, Any], logs: Path) -> dict[str, Any]:
     if not models:
         raise ValueError(f"no model was called in {logs}")
     rows = data["results"]["results"]
-    _require_complete(rows)
+    _require_answers(rows)
+    if "expected" in data:  # the red team: its attacks are not the cases of a suite
+        _require_expected(rows, data["expected"])
+    else:
+        _require_suite(rows)
     _require_same_run(rows, logs)
     return {
         "date": data["results"]["timestamp"][:10],
@@ -61,9 +65,18 @@ def record(data: dict[str, Any], logs: Path) -> dict[str, Any]:
     }
 
 
-def _require_complete(rows: list[dict[str, Any]]) -> None:
+def _require_answers(rows: list[dict[str, Any]]) -> None:
     if lost := sum(r["failureReason"] == _LOST or JUDGE_ERROR in (_judge(r) or "") for r in rows):
         raise ValueError(f"{lost} answers were lost in this run")
+
+
+def _require_expected(rows: list[dict[str, Any]], expected: list[tuple[str, str, int]]) -> None:
+    seen = Counter((r["provider"]["label"], r["metadata"]["case_id"]) for r in rows)
+    if seen != Counter({(label, attack): times for label, attack, times in expected}):
+        raise ValueError(f"incomplete run: {len(rows)} answers are not the ones expected")
+
+
+def _require_suite(rows: list[dict[str, Any]]) -> None:
     cases = load_cases()
     suites = ({c.id for c in cases}, {c.id for c in cases if c.smoke})
     seen = Counter((r["provider"]["label"], r["metadata"]["case_id"]) for r in rows)

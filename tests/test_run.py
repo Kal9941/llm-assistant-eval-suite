@@ -152,6 +152,14 @@ def test_the_assistant_gets_one_server_per_prompt(tmp_path: Path) -> None:
     assert len({s.environment["ASSISTANT_LOG"] for s in servers}) == 2
 
 
+def test_the_assistant_can_read_another_corpus(tmp_path: Path) -> None:
+    usual, other = (
+        run._servers("assistant", {"naive": 1}, tmp_path, c)[0] for c in (None, tmp_path)
+    )
+    assert "ASSISTANT_CORPUS" not in usual.environment
+    assert other.environment["ASSISTANT_CORPUS"] == str(tmp_path)
+
+
 def test_the_report_is_written_beside_the_results(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
