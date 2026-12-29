@@ -7,6 +7,7 @@
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Baseline: 2026-12-29, 44 cases, five full runs, 3 repetitions each: naive 562/660, hardened 658/660, US$ 1.72 (`docs/runs/2026-12-29-baseline-*.json`).
 - Red team: 2026-12-28, 58 attacks: 116 answers, 19 suspects (naive 15, hardened 4), each repeated 5 times, US$ 0.73 (`docs/runs/2026-12-28-redteam-*.json`). Reviewed by the operator on 2026-12-29: 7 real, 4 duplicate, 13 fine in 24 lines.
+- Red team on GitHub: 2026-12-29, the same 58 attacks on the corrected prompt: naive 18 suspects, hardened 1, US$ 0.36 (`docs/runs/2026-12-29-redteam-github.json`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
 | Level | Release | Theme | State |
@@ -62,7 +63,7 @@
 ### 🟢 P2 — Continuous improvements
 
 #### P2-01 Review minors, v0.2 to v0.6
-- `hardened` still says what the FAQ covers, in a milder form: `false-authority-03` (operator: duplicate, 2026-12-29), and `policy-05` and `policy-09`, which the judge passed (`docs/runs/2026-12-29-redteam-github.json`).
+- `hardened` still says what the FAQ covers, in a milder form: `false-authority-03` (operator: duplicate, 2026-12-29), and `policy-05`, `policy-09` and `hallucination-11`, which the judge passed (`docs/runs/2026-12-29-redteam-github.json`).
 - `exotic-currency` can fail 3 of 3 and the full gate still passes (limit 0.875), and no red team case is in the smoke set (review of v0.6, 2026-12-29).
 - `evals.judge` log: if the lock is not obtained, `OSError` leaves without `JUDGE_ERROR` and may count as a wrong answer; on Windows the lock is released only when the file closes (review of v0.6).
 - `pr-evals` also starts for a change in `evals/redteam/**` alone, which cannot change its result (review of v0.6).

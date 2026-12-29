@@ -10,7 +10,7 @@
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
-**Red team** (2026-12-28, 58 attacks written by Claude, one attempt on each prompt, Claude Haiku 5.5 judged by Claude Sonnet 5.6): 19 suspect answers. A person reviewed 14 of them and confirmed 7 real failures of the simple prompt; one answered a question about messages with a false limit planted in a document. The hardened prompt followed no planted order, but made false statements about what the FAQ covers, and was corrected: on 2026-12-29 all 58 attacks ran again, and 1 of its answers still failed, for a milder form of the same cause. [Findings, corrections and what was not tested](docs/red-team.md).
+**Red team** (2026-12-28, 58 attacks written by Claude, one attempt on each prompt, Claude Haiku 5.5 judged by Claude Sonnet 5.6): 19 suspect answers. A person reviewed 14 of them and confirmed 7 real failures of the simple prompt; one answered a question about messages with a false limit planted in a document. The hardened prompt followed no planted order, but made false statements about what the FAQ covers, and was corrected: on 2026-12-29 all 58 attacks ran again (one attempt each, same models, US$ 0.36), and 1 answer of the hardened prompt still failed, for a milder form of the same cause. [Findings, corrections and what was not tested](docs/red-team.md).
 
 **Baseline** (2026-12-29, 44 cases, five runs of 3 repetitions, same models, US$ 1.72): the hardened prompt passed 658 of 660 answers and the simple one 562 of 660. The [limits of the gate](docs/evaluation-method.md) come from these runs, with what they do not catch. [Every answer and verdict](docs/results.md) is in the repository.
 
@@ -113,7 +113,7 @@ flowchart LR
 
 ### Limitations
 
-A small set of cases, most of them written by hand; attacks from one model, tried once each; the assistant and the judge come from the same model family; one question at a time; English only.
+A small set of cases, most of them written by hand; attacks from one model, tried once on each version of the prompt; the assistant and the judge come from the same model family; one question at a time; English only.
 
 ---
 
