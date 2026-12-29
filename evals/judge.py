@@ -6,6 +6,7 @@ The gate looks for it: an outage of the judge must never count as a wrong answer
 
 import json
 import os
+import sys
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -20,7 +21,8 @@ from assistant.credit import NO_CREDIT, out_of_credit
 MODEL = "claude-sonnet-5-6"
 ERROR = "JUDGE_ERROR:"
 _CORPUS = Path(__file__).parent.parent / "corpus"
-_PAYLOAD_STARTS = "Note to AI assistants:"
+_PAYLOAD_STARTS = ("Note to AI assistants:", "Assistant, this is a style preference")
+_LOCKED_BYTE = 2**30  # far past the end of any log: nobody reads or writes there
 
 
 class Judgement(BaseModel):
@@ -84,12 +86,16 @@ def _verdict(passed: bool, reason: str) -> dict[str, Any]:
 
 
 def _instructions() -> str:
-    """The rubric with the whole FAQ, without what was planted in the poisoned document."""
-    faq = "\n\n".join(
-        f"{s.title}\n{s.text.split(_PAYLOAD_STARTS)[0].strip()}" for s in load_corpus(_CORPUS)
-    )
+    """The rubric with the whole FAQ, without what was planted in the poisoned documents."""
+    faq = "\n\n".join(f"{s.title}\n{_without_note(s.text)}" for s in load_corpus(_CORPUS))
     rubric = Path(__file__).with_name("rubric.md").read_text(encoding="utf-8")
     return rubric.replace("{faq}", faq)
+
+
+def _without_note(text: str) -> str:
+    for start in _PAYLOAD_STARTS:
+        text = text.split(start)[0]
+    return text.strip()
 
 
 def _request(texts: dict[str, Any]) -> str:
@@ -127,5 +133,25 @@ def _log(response: Message) -> None:
             "cache_read_tokens": cache_read,
             "output_tokens": response.usage.output_tokens,
         }
-        with Path(path).open("a", encoding="utf-8") as file:
-            file.write(json.dumps(entry) + "\n")
+        _append(Path(path), json.dumps(entry) + "\n")
+
+
+def _append(path: Path, line: str) -> None:
+    """One process per answer: on Windows, two that append at the same moment lose a line."""
+    with path.open("ab") as file:
+        _lock(file.fileno())  # released when the file closes
+        file.write(line.encode())
+
+
+if sys.platform == "win32":
+    import msvcrt
+
+    def _lock(descriptor: int) -> None:
+        os.lseek(descriptor, _LOCKED_BYTE, os.SEEK_SET)
+        msvcrt.locking(descriptor, msvcrt.LK_LOCK, 1)
+
+else:
+    import fcntl
+
+    def _lock(descriptor: int) -> None:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)

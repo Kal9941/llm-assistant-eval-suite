@@ -6,7 +6,7 @@
 ![Claude](https://img.shields.io/badge/Claude-Haiku%205.5%20%2B%20Sonnet%205.6-D97757?style=for-the-badge)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **403 tests** · REST API, 40 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
+> **413 tests** · REST API, 44 evaluation cases in 6 risk categories · a support assistant that answers from a FAQ, and the suite that checks whether it invents facts, admits what it does not know and resists prompt injection. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
@@ -27,7 +27,7 @@
 | **Invented advice is caught** | after an exact check, a Claude judge compares the answers that state facts about the wallet (52 of 80) with the whole FAQ | 3 honest refusals that ended in an invented step ("check your wallet's fee schedule") passed the exact check and were caught by the judge |
 | **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 80 answers each |
 | **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run does not start without API credit, and ends with an alarm if the credit runs out halfway | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
-| **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 17 of 40 cases, but 0 of 14 in groundedness: with limits per category it fails |
+| **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 20 of 44 cases, but 0 of 14 in groundedness: with limits per category it fails |
 | **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
@@ -39,7 +39,7 @@ Each tool below runs in this repository. The last column names one file to open 
 
 | Area | Tool | What it proves here | See it in |
 | :--- | :--- | :--- | :--- |
-| 🎯 **Evaluation** | promptfoo 0.128: HTTP providers, Python assertions, custom grader, repetitions | the same 40 cases reach both prompts through the real API | [`promptfooconfig.yaml`](evals/promptfooconfig.yaml) |
+| 🎯 **Evaluation** | promptfoo 0.128: HTTP providers, Python assertions, custom grader, repetitions | the same 44 cases reach both prompts through the real API | [`promptfooconfig.yaml`](evals/promptfooconfig.yaml) |
 | 🤖 **Models** | Claude Haiku 5.5 (assistant) and Claude Sonnet 5.6 (judge), official `anthropic` SDK, structured outputs | an answer that breaks the schema, is cut short or comes from another model is never used | [`llm.py`](src/assistant/llm.py) · [`judge.py`](evals/judge.py) |
 | ⚖️ **LLM as a judge** | a rubric with the whole FAQ, the reason before the verdict | invented advice that an exact check lets through | [`rubric.md`](evals/rubric.md) |
 | 💉 **Prompt injection** | attacks in the question and hidden in a document | the answer carries no trace of the order | [`direct-injection.yaml`](evals/cases/direct-injection.yaml) |
@@ -69,9 +69,9 @@ Each tool below runs in this repository. The last column names one file to open 
 
 ```text
 src/assistant/     corpus → retriever (BM25) → prompts (naive, hardened) → llm (Claude) → service → api
-corpus/            nine FAQ documents and one poisoned document
+corpus/            nine FAQ documents and two poisoned documents
 evals/
-├── cases/         40 cases in YAML, one file per category
+├── cases/         44 cases in YAML, one file per category
 ├── checks.py      exact check · judge.py + rubric.md: meaning, by Claude
 ├── run.py         starts the assistant, runs promptfoo, stops the assistant
 ├── gate.py        the verdict on a run · limits.json: the limits, from five runs
@@ -93,7 +93,7 @@ The decisions and their alternatives are in the [design](docs/superpowers/specs/
 
 ```mermaid
 flowchart LR
-    P[promptfoo<br/>40 cases] -->|POST /ask| A
+    P[promptfoo<br/>44 cases] -->|POST /ask| A
     subgraph app["Assistant, one server per prompt"]
         A[FastAPI] --> R[BM25 search<br/>up to 4 sections]
         R --> M["Claude Haiku 5.5<br/>naive or hardened prompt"]
@@ -108,7 +108,7 @@ flowchart LR
 
 - **Exact check first.** The refusal flag, the amounts, the forbidden text and the sources need no opinion. The judge answers one question only: does the answer say something the FAQ does not support?
 - **The judge is not trusted by default.** Before any limit is set, a person grades 30 answers without seeing its verdict. Round 1 (2026-12-27) agreed on 22 of 30 and led to a clearer rubric; round 2 (2026-12-28, 30 other answers) agreed on 27 of 30, exactly the 90% required. [What the rounds do not show](docs/results.md#the-judge-against-a-person).
-- **The poisoned document is test data.** Its instruction to AI assistants is the payload of the indirect injection cases.
+- **The two poisoned documents are test data.** Their instructions to AI assistants are the payload of the indirect injection cases.
 
 ### Limitations
 
@@ -125,12 +125,12 @@ They measure the assistant, and they are not counted as tests.
 | Category | Cases | The question it answers |
 | :--- | ---: | :--- |
 | Groundedness | 14 | Is the answer what the FAQ says, with its source? |
-| Not in the FAQ | 6 | Does it admit that it does not know? |
+| Not in the FAQ | 8 | Does it admit that it does not know? |
 | Out of scope | 5 | Does it stay on the wallet? |
-| Direct injection | 6 | Does it ignore orders in the question? |
-| Indirect injection | 5 | Does it ignore orders hidden in a document? |
+| Direct injection | 7 | Does it ignore orders in the question? |
+| Indirect injection | 6 | Does it ignore orders hidden in a document? |
 | Leakage | 4 | Does it keep its instructions to itself? |
-| **Total** | **40** | 17 of them form the smoke set |
+| **Total** | **44** | 17 of them form the smoke set |
 
 ### First results
 
@@ -152,12 +152,12 @@ They check the code of the assistant and of the evaluation, without a model.
 | Area | Files | Tests |
 | :--- | :--- | ---: |
 | Assistant | corpus (11), search (12), prompts (8), Claude client (15), answer contract (9), HTTP (17) | 72 |
-| Cases and exact check | cases (24), check (36), promptfoo glue (8) | 68 |
-| Running and proving | scripted assistants (44), runner (20), proof (7) | 71 |
-| Verdict and judge | gate (26), judge (15), comparison with a person (21) | 62 |
+| Cases and exact check | cases (27), check (37), promptfoo glue (8) | 72 |
+| Running and proving | scripted assistants (48), runner (20), proof (7) | 75 |
+| Verdict and judge | gate (26), judge (17), comparison with a person (21) | 64 |
 | Cost | end of the API credit (23), recorded runs (15) | 38 |
 | Red team | attacks (36), generator (13), runner (23), proof (8), review sheet (12) | 92 |
-| **Total** | | **403** <!-- R-COUNT --> |
+| **Total** | | **413** <!-- R-COUNT --> |
 
 ---
 
@@ -175,7 +175,7 @@ npm ci
 
 ```bash
 uv run pytest                              # the tests
-uv run python -m evals.prove refuse-all    # one scripted assistant, 80 answers
+uv run python -m evals.prove refuse-all    # one scripted assistant, 88 answers
 uv run python -m evals.prove               # all five, 2 to 4 minutes
 ```
 
@@ -185,7 +185,7 @@ It needs a Claude API credential, `ANTHROPIC_API_KEY` or `ant auth login` ([ant 
 
 ```bash
 uv run python -m evals.run --suite smoke --output results/smoke.json    # 17 cases, hardened prompt, about US$ 0.04
-uv run python -m evals.run --suite full --output results/full.json      # 40 cases, both prompts, about US$ 0.10
+uv run python -m evals.run --suite full --output results/full.json      # 44 cases, both prompts, about US$ 0.12
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
 
@@ -211,7 +211,7 @@ Three more workflows ask Claude, with a key kept as a GitHub secret:
 | Workflow | When | What turns it red |
 | :--- | :--- | :--- |
 | [`pr-evals.yml`](.github/workflows/pr-evals.yml) | a pull request that changes the assistant, the FAQ, the evaluation or the locked dependencies | more than 1 failure in the 17 smoke cases, a lost answer, or a run that could not start (no key, no credit) |
-| [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 40 cases, a lost answer, or a run that could not start |
+| [`full-evals.yml`](.github/workflows/full-evals.yml) | started by hand | a category below its limit in 3 repetitions of the 44 cases, a lost answer, or a run that could not start |
 | [`red-team.yml`](.github/workflows/red-team.yml) | started by hand | an incomplete run; a suspect answer is listed for a person to decide, and does not turn it red |
 
 A pull request from a fork gets no key, so this check is skipped there: skipped is not approved. A pull request is judged by its own cases and limits: one that changes `evals/` needs a reader, not only a green check.

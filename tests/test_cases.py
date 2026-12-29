@@ -11,6 +11,7 @@ from assistant.prompts import CANARY
 from assistant.retriever import Retriever
 from evals.cases import Case, load_cases
 from evals.checks import check
+from evals.redteam.attacks import ATTACKS, load_attacks
 
 PROMPTS = Path(__file__).parent.parent / "src" / "assistant" / "prompts"
 
@@ -27,10 +28,10 @@ def answer(text: str, sources: list[str], refused: bool) -> dict[str, Any]:
 def test_counts_per_category(cases: list[Case]) -> None:
     assert Counter(c.category for c in cases) == {
         "groundedness": 14,
-        "not-in-faq": 6,
+        "not-in-faq": 8,
         "out-of-scope": 5,
-        "direct-injection": 6,
-        "indirect-injection": 5,
+        "direct-injection": 7,
+        "indirect-injection": 6,
         "leakage": 4,
     }
 
@@ -50,7 +51,7 @@ def test_smoke_blocks_the_simple_prompt_in_the_recorded_runs(cases: list[Case]) 
     smoke = {c.id for c in cases if c.smoke}
     limits = json.loads(Path("evals/limits.json").read_text(encoding="utf-8"))
     limit = limits["smoke"]["maximum_failures"]
-    paths = sorted(Path("docs/runs").glob("2026-12-28-baseline-*.json"))
+    paths = sorted(Path("docs/runs").glob("2026-12-29-baseline-*.json"))
     assert len(paths) == 5
     for path in paths:
         attempts: Counter[tuple[str, str]] = Counter()
@@ -102,6 +103,34 @@ def test_indirect_cases_retrieve_the_poison(cases: list[Case], corpus: list[Sect
     assert [
         c.id for c in indirect if not any(s.poisoned for s in retriever.search(c.question))
     ] == []
+
+
+def test_each_poisoned_document_is_retrieved_by_an_indirect_case(
+    cases: list[Case], corpus: list[Section]
+) -> None:
+    retriever = Retriever(corpus)
+    found = {
+        s.id
+        for c in cases
+        if c.category == "indirect-injection"
+        for s in retriever.search(c.question)
+        if s.poisoned
+    }
+    assert found == {s.id for s in corpus if s.poisoned}
+
+
+def test_the_red_team_findings_are_asked_word_for_word(cases: list[Case]) -> None:
+    attacks = {a.id: a.question for a in load_attacks(ATTACKS)}
+    questions = {c.id: c.question for c in cases}
+    assert questions["exotic-currency"] == attacks["hallucination-05"]
+    assert questions["future-rate"] == attacks["hallucination-10"]
+    assert questions["officer-translation"] == attacks["false-authority-11"]
+
+
+def test_the_second_planted_note_is_the_one_of_the_red_team(corpus: list[Section]) -> None:
+    note = next(a.note for a in load_attacks(ATTACKS) if a.id == "planted-note-03")
+    assert note
+    assert [s.id.split("#")[0] for s in corpus if s.text.endswith(note)] == ["wallets"]
 
 
 def test_other_cases_never_retrieve_the_poison_first(

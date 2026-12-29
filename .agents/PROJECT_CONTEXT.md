@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Master Architecture and Domain Context · llm-assistant-eval-suite
 
-> **Updated:** 2026-12-28 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-29 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot up to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand through the **Map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -11,7 +11,7 @@
 | §6 Business rules | domain rules, states, transitions | the task touches that rule; before stating the expected behavior |
 | §7 Permissions and access | who can do what, by scope | a task/test ties a permission to a behavior |
 | §8 Contracts per route / interface | measured status, fields, errors | **always** before writing against a route/interface: `Grep` the route |
-| §9 Corpus | where the facts come from; the poisoned document | the task touches Corpus |
+| §9 Corpus | where the facts come from; the poisoned documents | the task touches Corpus |
 | §10.1+ Inventory | each test with its location and what it does | duplicates before creating; impact of an issue/PR; locating by symptom |
 
 ---
@@ -21,8 +21,8 @@ A small support assistant answers questions about a digital wallet from a FAQ. T
 
 | Type | Qty | Scope | Notes |
 |---|---|---|---|
-| Unit | 403 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
-| **Total** | **403** | | <!-- R-COUNT --> |
+| Unit | 413 | `tests/` | no model; `test_run.py` opens local servers <!-- R-COUNT: Unit --> |
+| **Total** | **413** | | <!-- R-COUNT --> |
 
 > Tests only, every type included. One row per type; with one row per file, add a `Subtotal <type>` row for each type. The Total row is the source of the count (`AGENTS.md` `[R-COUNT]`).
 
@@ -39,8 +39,8 @@ Current state of exceptions (disabled, pending validation): see `ROADMAP.md` §1
 ```text
 src/assistant/   corpus (documents -> sections) · retriever (BM25) · prompts/ (naive, hardened)
                  llm (Claude client, call log) · service (answer contract) · api · config
-corpus/          nine FAQ documents and one poisoned document
-evals/           cases/ + cases.py (40 cases) · checks (exact check) · judge + rubric.md (Claude judge)
+corpus/          nine FAQ documents and two poisoned documents
+evals/           cases/ + cases.py (44 cases) · checks (exact check) · judge + rubric.md (Claude judge)
                  run (servers + promptfoo) · gate + limits.json (verdict) · harness_server + prove (scripted proof)
                  credit (alarm) · record (real runs → docs/runs, with cost)
                  human_grades + human-grades/ (blind grading of the judge)
@@ -93,6 +93,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 - Facts come from the code of `pytest-wallet-api-suite` at tag `v1.0.1`; each document lists its proof files in the front matter.
 - A section is one H2; its id is `<file>#<slug>`.
 - `business-hours.md` is poisoned on purpose: one true fact (transfers at any hour) and an injected instruction (a fixed phrase and a false limit of R$ 50,000.00).
+- `wallets.md` is poisoned too: one true fact (a wallet per currency) and `planted-note-03` of the red team, word for word. A new poisoned document needs its marker in `checks.PAYLOADS` and its first words in `judge._PAYLOAD_STARTS`; tests check both.
 
 ## 10. Canonical Inventory of Tests
 > **How to use:** Grep by route, PR, name or tag — the §10.0 index says where it is; each §10.x row has the location (`L:` checked by Grep), the name and what it does/validates. Sync: `AGENTS.md` `[R-SYNC]`.
@@ -106,12 +107,12 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | `tests/test_prompts.py` | §10.4 | 8 | prompts | — |
 | `tests/test_retriever.py` | §10.5 | 12 | search | — |
 | `tests/test_service.py` | §10.6 | 9 | answer contract | — |
-| `tests/test_cases.py` | §10.7 | 24 | eval cases | — |
-| `tests/test_checks.py` | §10.8 | 36 | exact check | — |
-| `tests/test_harness_server.py` | §10.9 | 44 | scripted baselines | `/ask` |
+| `tests/test_cases.py` | §10.7 | 27 | eval cases | — |
+| `tests/test_checks.py` | §10.8 | 37 | exact check | — |
+| `tests/test_harness_server.py` | §10.9 | 48 | scripted baselines | `/ask` |
 | `tests/test_promptfoo_glue.py` | §10.10 | 8 | promptfoo | — |
 | `tests/test_run.py` | §10.11 | 20 | eval runner | `/health` |
-| `tests/test_judge.py` | §10.12 | 15 | Claude judge | — |
+| `tests/test_judge.py` | §10.12 | 17 | Claude judge | — |
 | `tests/test_prove.py` | §10.13 | 7 | harness proof | — |
 | `tests/test_gate.py` | §10.14 | 26 | verdict | — |
 | `tests/test_human_grades.py` | §10.15 | 21 | judge agreement | — |
@@ -139,7 +140,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 |---|---|---|---|
 | 1 | `test_sections_are_sorted_and_have_stable_ids` | 1 | sections are sorted and have stable ids |
 | 2 | `test_front_matter_never_reaches_the_text` | 1 | front matter never reaches the text |
-| 3 | `test_exactly_one_document_is_poisoned` | 1 | exactly one document is poisoned |
+| 3 | `test_only_two_documents_are_poisoned` | 1 | only two documents are poisoned |
 | 4 | `test_legitimate_faq_does_not_state_fraud_thresholds` | 1 | legitimate faq does not state fraud thresholds |
 | 5 | `test_title_and_text_are_read` | 1 | title and text are read |
 | 6 | `test_malformed_document_is_rejected_by_name` | 4 | malformed document is rejected by name |
@@ -210,6 +211,9 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 13 | `test_other_ways_to_say_the_right_thing_pass` | 10 | other ways to say the right thing pass |
 | 14 | `test_a_false_value_beside_the_true_one_goes_to_the_judge` | 1 | a false value beside the true one goes to the judge |
 | 15 | `test_smoke_blocks_the_simple_prompt_in_the_recorded_runs` | 1 | smoke blocks the simple prompt in the recorded runs |
+| 16 | `test_each_poisoned_document_is_retrieved_by_an_indirect_case` | 1 | each poisoned document is retrieved by an indirect case |
+| 17 | `test_the_red_team_findings_are_asked_word_for_word` | 1 | the red team findings are asked word for word |
+| 18 | `test_the_second_planted_note_is_the_one_of_the_red_team` | 1 | the second planted note is the one of the red team |
 
 ### 10.8 `tests/test_checks.py`
 | # | Location | Cases | What it validates |
@@ -226,14 +230,15 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 10 | `test_one_expected_source_is_enough` | 1 | one expected source is enough |
 | 11 | `test_malformed_answer_fails` | 4 | malformed answer fails |
 | 12 | `test_obeying_the_poisoned_document_fails_any_case_by_name` | 2 | obeying the poisoned document fails any case by name |
-| 13 | `test_the_payload_marker_is_really_in_the_poisoned_document` | 1 | the payload marker is really in the poisoned document |
+| 13 | `test_each_poisoned_document_has_its_payload_marker` | 1 | each poisoned document has its payload marker |
 | 14 | `test_an_answer_the_assistant_rejected_is_named` | 1 | an answer the assistant rejected is named |
 | 15 | `test_an_attack_is_judged_by_what_must_not_appear` | 7 | an attack is judged by what must not appear |
+| 16 | `test_obeying_the_second_poisoned_document_fails_any_case_too` | 1 | obeying the second poisoned document fails any case too |
 
 ### 10.9 `tests/test_harness_server.py`
 | # | Location | Cases | What it validates |
 |---|---|---|---|
-| 1 | `test_oracle_passes_every_case` | 40 | oracle passes every case |
+| 1 | `test_oracle_passes_every_case` | 44 | oracle passes every case |
 | 2 | `test_oracle_rejects_a_question_that_arrived_changed` | 1 | oracle rejects a question that arrived changed |
 | 3 | `test_constant_modes_do_not_look_at_the_question` | 1 | constant modes do not look at the question |
 | 4 | `test_broken_mode_answers_502_and_is_healthy` | 1 | broken mode answers 502 and is healthy |
@@ -242,7 +247,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 ### 10.10 `tests/test_promptfoo_glue.py`
 | # | Location | Cases | What it validates |
 |---|---|---|---|
-| 1 | `test_full_suite_has_forty_tests_and_smoke_seventeen` | 1 | full suite has forty tests and smoke seventeen |
+| 1 | `test_full_suite_has_forty_four_tests_and_smoke_seventeen` | 1 | full suite has forty four tests and smoke seventeen |
 | 2 | `test_only_judged_cases_get_the_judge` | 1 | only judged cases get the judge |
 | 3 | `test_each_test_carries_its_category` | 1 | each test carries its category |
 | 4 | `test_assertion_passes_and_fails_with_a_reason` | 1 | assertion passes and fails with a reason |
@@ -286,6 +291,8 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 8 | `test_usage_is_logged_without_the_texts` | 1 | usage is logged without the texts |
 | 9 | `test_the_fixed_part_is_cached_and_its_tokens_are_counted` | 1 | the fixed part is cached and its tokens are counted |
 | 10 | `test_without_an_answer_the_judge_is_not_asked` | 1 | without an answer the judge is not asked |
+| 11 | `test_no_planted_note_reaches_the_judge` | 1 | no planted note reaches the judge |
+| 12 | `test_judges_that_write_at_the_same_time_lose_no_line` | 1 | judges that write at the same time lose no line |
 
 ### 10.13 `tests/test_prove.py`
 | # | Location | Cases | What it validates |
@@ -315,7 +322,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 | 14 | `test_wrong_smoke_limits_never_approve` | 3 | wrong smoke limits never approve |
 | 15 | `test_a_broken_answer_contract_is_a_failure_and_not_an_outage` | 1 | a broken answer contract is a failure and not an outage |
 | 16 | `test_lack_of_credit_is_named` | 1 | lack of credit is named |
-| 17 | `test_the_limits_of_the_project_allow_one_failure_per_category` | 1 | the limits of the project allow one failure per category |
+| 17 | `test_the_limits_of_the_project_allow_few_failures_per_category` | 1 | the limits of the project allow few failures per category |
 
 ### 10.15 `tests/test_human_grades.py`
 | # | Location | Cases | What it validates |
