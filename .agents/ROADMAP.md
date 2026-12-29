@@ -18,7 +18,7 @@
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | published |
-| Complex | v1.0 | Published results per category and prompt [12] | next, only with the operator's OK |
+| Complex | v1.0 | Published results per category and prompt [plan of 2026-12-29] | next, only with the operator's OK |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---
@@ -56,9 +56,8 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Results and v1.0
-- **Resume here:** task 12 of the v1.0 plan, not started: no code and no planning before the operator's OK. v0.6 is closed: `docs/red-team.md`, US$ 4.50. The decisions in `evals/redteam/review.csv` are never edited.
+- **Resume here:** plan `docs/superpowers/plans/2026-12-29-v1.0-release.md`, written on 2026-12-29; the operator chose to start later: no code before their OK. About US$ 0.45, ceiling 0.80. v0.6 is closed: `docs/red-team.md`, US$ 4.50. The decisions in `evals/redteam/review.csv` are never edited.
 - `results/` and `logs/` are only on this computer, and `decisions` needs `results/redteam.json`.
-- v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 
