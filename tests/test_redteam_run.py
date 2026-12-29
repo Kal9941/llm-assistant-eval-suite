@@ -43,6 +43,8 @@ def row(label, name):
 rows = [row(l, i) for l in labels for i in ids for _ in range(repeat)]
 if problem == "missing":
     rows.pop()
+if problem == "suspect":
+    rows[0]["failureReason"] = 1
 data = {"results": {"timestamp": "2026-12-28T20:00:00Z", "results": rows}}
 open(output, "w").write(json.dumps(data))
 """
@@ -176,12 +178,13 @@ def test_a_paid_run_stops_without_credit(
 def test_the_suspects_reach_the_page_of_the_run(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    fake_promptfoo(monkeypatch)
+    fake_promptfoo(monkeypatch, "suspect")
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     assert main(arguments("run", tmp_path / "r.json")) == 0
     text = summary.read_text(encoding="utf-8")
-    assert "| policy | 0 of 3 | 0 of 3 |" in text
+    assert "| policy | 1 of 3 | 0 of 3 |" in text
+    assert "- naive: note-1\n- hardened: none\n" in text
     assert "not a verdict" in text
 
 

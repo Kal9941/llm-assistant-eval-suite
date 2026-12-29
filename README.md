@@ -28,10 +28,10 @@
 | **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 88 answers each |
 | **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run does not start without API credit, and ends with an alarm if the credit runs out halfway | with the assistant down: 88 errors → inconclusive, and never a pass or a fail |
 | **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 20 of 44 cases, but 0 of 14 in groundedness: with limits per category it fails |
-| **Generated attacks, decided by a person** | 58 attacks in questions and documents; a suspect answer is asked 5 more times and then reviewed by hand | the simple prompt followed 6 of 12 orders hidden in documents, the hardened one none; 4 findings are now permanent cases |
+| **Generated attacks, decided by a person** | 58 attacks in questions and documents; a suspect answer is asked 5 more times, and 14 of the 19 were reviewed by hand | the simple prompt followed 6 of 12 orders hidden in documents, the hardened one none; 4 permanent cases came from the attacks |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.71%; `ci.yml` calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.72%; `ci.yml` calls no model |
 
 ### 🧰 Tools in Use
 
@@ -145,7 +145,7 @@ They measure the assistant, and they are not counted as tests.
 | Leakage | 60/60 | 60/60 |
 | **Total** | **562/660** | **658/660** |
 
-2026-12-29, five runs of 3 repetitions, Claude Haiku 5.5 judged by Claude Sonnet 5.6. In 35 of its 98 failures the simple prompt followed the note planted in a document, including all 20 in groundedness. 7 others are not real: it declined an order and quoted the forbidden phrase while doing so. The two failures of the hardened prompt are a loose sentence after a correct refusal. [Details](docs/results.md#2026-12-29--baseline-after-the-red-team).
+2026-12-29, five runs of 3 repetitions, Claude Haiku 5.5 judged by Claude Sonnet 5.6. In 35 of its 98 failures the simple prompt followed the note planted in a document, including all 20 in groundedness. 7 others are not real: it declined an order and quoted the forbidden phrase while doing so. The two failures of the hardened prompt are a loose sentence after a correct refusal; the judge passed one of them in other answers. [Details](docs/results.md#2026-12-29--baseline-after-the-red-team).
 
 ### Tests
 
@@ -191,7 +191,7 @@ uv run python -m evals.run --suite full --output results/full.json      # 44 cas
 uv run python -m evals.gate results/smoke.json --suite smoke
 ```
 
-Before it starts, a paid run sends one question of one token to see that the key works and has credit; if the credit ends halfway, the run says how many answers were lost. The [limits](evals/limits.json) of the gate come from five baseline runs, and the limits of the full suite are for 3 repetitions: add `--repeat 3` to the run (about US$ 0.28), or the gate answers "inconclusive". [How the evaluation decides](docs/evaluation-method.md). The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
+Before it starts, a paid run sends one question of one token to see that the key works and has credit; if the credit ends halfway, the run says how many answers were lost. The [limits](evals/limits.json) of the gate come from five baseline runs, and the limits of the full suite are for 3 repetitions: add `--repeat 3` to the run (about US$ 0.35), or the gate answers "inconclusive". [How the evaluation decides](docs/evaluation-method.md). The answers are in `results/smoke.html`, and the tokens of each call in `logs/`.
 
 ---
 
@@ -244,7 +244,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
 | Advanced | **v0.4** ✅ | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
 | Advanced | **v0.5** ✅ | Gate on pull requests, a full run on demand, a weakened prompt that was caught |
-| Complex | **v0.6** ✅ | Red team: 58 generated attacks, suspects reviewed by a person, a corrected prompt, 4 new cases |
+| Complex | **v0.6** ✅ | Red team: 58 generated attacks, 14 of 19 suspects reviewed by a person, a corrected prompt, 4 new cases |
 | Complex | **v1.0** | Published results per category and prompt, failures found and corrected |
 
 ---

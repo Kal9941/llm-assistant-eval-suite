@@ -28,7 +28,7 @@
 | ID | Item | Summary | Detail |
 |---|---|---|---|
 | P1-04 | v0.6 release, then v1.0 | last steps of v0.6; published results per category and prompt | §5 |
-| P2-01 | Review minors, v0.2 to v0.6 | 14 small gaps in cases, gate and runner | §5 |
+| P2-01 | Review minors, v0.2 to v0.6 | 17 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -63,6 +63,9 @@
 ### 🟢 P2 — Continuous improvements
 
 #### P2-01 Review minors, v0.2 to v0.6
+- `exotic-currency` can fail 3 of 3 and the full gate still passes (limit 0.875), and no red team case is in the smoke set (review of v0.6, 2026-12-29).
+- `evals.judge` log: if the lock is not obtained, `OSError` leaves without `JUDGE_ERROR` and may count as a wrong answer; on Windows the lock is released only when the file closes (review of v0.6).
+- `pr-evals` also starts for a change in `evals/redteam/**` alone, which cannot change its result (review of v0.6).
 - The border between general advice and an invented place is not clear in the red team decisions (`policy-06` fine, `hallucination-10` real; `docs/red-team.md`).
 - `hardened` still adds a loose sentence after a correct refusal in 2 of 660 answers (`fraud-first-transfer`, `exotic-currency`; 2026-12-29).
 - A round 3 needs new handwritten answers first: 1 of the 15 is left, and at least 7 enter each sheet.

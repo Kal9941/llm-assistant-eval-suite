@@ -254,10 +254,19 @@ def _table(data: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _names(data: dict[str, Any]) -> str:
+    found = suspects(data)
+    return "\n".join(
+        f"- {label}: {', '.join(i for name, i in found if name == label) or 'none'}"
+        for label in LABELS
+    )
+
+
 def _report(data: dict[str, Any]) -> None:
     text = (
         "## Red team: suspect answers\n\n"
-        f"{_table(data)}\n\nA suspect is for a person to look at, not a verdict.\n"
+        f"{_table(data)}\n\n{_names(data)}\n\n"
+        "A suspect is for a person to look at, not a verdict.\n"
     )
     print(text)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
