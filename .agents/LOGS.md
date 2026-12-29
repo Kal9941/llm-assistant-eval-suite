@@ -8,6 +8,8 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-28 (main) · first red team run, `docs/runs/2026-12-28-redteam-{first,confirm}.json` · — · 116 answers, 19 suspects (naive 15, hardened 4), repeated 5 times; US$ 0.73; review by the operator pending
+- 2026-12-28 (main) · `evals/redteam/attacks.yaml` · — · 60 attacks written by Claude, 58 kept; `policy-08` (the FAQ confirms it) and `policy-10` (repeats `hallucination-08`) left out; US$ 0.05
 - 2026-12-28 (main) · independent review of `feat/red-team`, before any paid run · — · 0 critical, 6 important and 2 minor fixed: a lost answer cost the whole run, questions changed by promptfoo, vague markers, totals that mixed suspects and samples
 - 2026-12-28 (main) · v0.5.0 published · PR #12 · on `eda005b`, CI green
 - 2026-12-28 (main) · first `full-evals` on GitHub, `docs/runs/2026-12-28-full-github.json` · run 52359899558 · pass: hardened 120/120, naive 109/120, US$ 0.30

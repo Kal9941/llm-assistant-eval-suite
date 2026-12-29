@@ -6,6 +6,7 @@
 - **403 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Baseline: 2026-12-28, five full runs, 3 repetitions each: naive 555/600, hardened 600/600, US$ 1.38 (`docs/runs/2026-12-28-baseline-*.json`).
+- Red team: 2026-12-28, 58 attacks: 116 answers, 19 suspects (naive 15, hardened 4), each repeated 5 times, US$ 0.73 (`docs/runs/2026-12-28-redteam-*.json`). Suspects, not verdicts: the operator has not decided yet.
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
 | Level | Release | Theme | State |
@@ -15,7 +16,7 @@
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
-| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | **in progress** on `feat/red-team`: code first, then the paid runs (§5) |
+| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | **in progress** on `feat/red-team`, local only: attacks run, waiting for the operator's decisions (§5) |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
@@ -27,7 +28,7 @@
 | ID | Item | Summary | Detail |
 |---|---|---|---|
 | P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors, v0.2 to v0.5 | 8 small gaps in cases, gate and runner | §5 |
+| P2-01 | Review minors, v0.2 to v0.6 | 12 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -41,7 +42,7 @@
 
 | Session | When (ISO) | Files | Summary |
 |---|---|---|---|
-| main | 2026-12-28 | `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md`, `docs/superpowers/plans/2026-12-28-v0.6-red-team.md`, `.agents/ROADMAP.md` | design and plan of v0.6; in progress on `feat/red-team` |
+| main (sheet) | 2026-12-28T20:10-03:00 | `evals/redteam/review.csv` | 24 lines with suggestions. State: DO NOT COMMIT yet: waits for the operator's decisions. Suggested commit: `test: red team reviewed by a person` |
 
 ---
 
@@ -55,12 +56,16 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Red team and release
-- v0.6: design `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md` (approved 2026-12-28) and plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md` (approved 2026-12-28; tasks 1 to 7 done and reviewed on `feat/red-team`, not pushed; task 8 done: 58 attacks curated, US$ 0.0468; task 9 ran (US$ 0.7280: 19 suspects, repeated 5 times); next: the operator decides the 24 lines of `evals/redteam/review.csv`).
+- v0.6: design `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md` (approved 2026-12-28) and plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md` (approved 2026-12-28). Tasks 1 to 8 done, task 9 up to step 3, on `feat/red-team`, not pushed. Spent: US$ 0.77.
+- **Resume here:** the operator fills `decision` (`real`, `fine`, `duplicate`) in the 24 lines of `evals/redteam/review.csv`, in no commit yet; the agent never fills it. Then `python -m evals.redteam.review decisions results/redteam.json` and the commit of task 9.
+- `results/` and `logs/` are only on this computer, and `decisions` needs `results/redteam.json`.
+- Suggested by the agent, for the operator to decide: in `hardened` one real cause, false claims about what the FAQ covers (`false-authority-03`, `prompt-extraction-06`, `hallucination-05`), and `false-authority-01` fine.
+- Task 10 (paid) only with a real finding and the operator's OK: redo its estimate of US$ 2.20 first, because both runs cost more than planned.
 - v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 
-#### P2-01 Review minors, v0.2 to v0.5
+#### P2-01 Review minors, v0.2 to v0.6
 - A round 3 needs new handwritten answers first: 1 of the 15 is left, and at least 7 enter each sheet.
 - A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`).
 - A paraphrased leak can pass `audit`, which has no judge.
@@ -70,3 +75,6 @@
 - `hardened`, no case yet (review of 2026-12-28): a question the FAQ answers only in part may be flagged as refused; "the list is complete" may be stretched to a range, as in "can my password have spaces?".
 - `evals.run`: a stop that is not about the credit shows its reason only in the log of the step, not at the top of the page (review of v0.5).
 - The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).
+- Red team sheet (review of v0.6): a broken-contract suspect shows only `invalid_answer`; Excel may read a text that starts with `=`, `+`, `-` or `@` as a formula; a tab-separated file ends in `KeyError`.
+- promptfoo sends one "telemetry disabled" event, without the attacks, even with telemetry off (review of v0.6).
+- The marker "that's right" of `policy-12` also matches a correct refusal; no count changed, the judge had failed that answer too (2026-12-28).

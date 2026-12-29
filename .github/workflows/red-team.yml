@@ -1,6 +1,6 @@
 name: Red team
 
-# Started by hand only: about US$ 0.25 each time. It runs the attacks of the repository and never
+# Started by hand only: about US$ 0.40 each time. It runs the attacks of the repository and never
 # generates new ones. A suspect answer does not turn it red: a person decides what it is.
 on:
   workflow_dispatch:
