@@ -56,9 +56,8 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Results and v1.0
-- **Resume here:** task 12 of the v1.0 plan, not started: no code and no planning before the operator's OK. v0.6 is closed: `docs/red-team.md`, US$ 4.50. The decisions in `evals/redteam/review.csv` are never edited.
+- **Resume here:** plan `docs/superpowers/plans/2026-12-29-v1.0-release.md`, written on 2026-12-29; the operator chose to start later: no code before their OK. About US$ 0.45, ceiling 0.80. v0.6 is closed: `docs/red-team.md`, US$ 4.50. The decisions in `evals/redteam/review.csv` are never edited.
 - `results/` and `logs/` are only on this computer, and `decisions` needs `results/redteam.json`.
-- v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 

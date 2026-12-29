@@ -8,7 +8,7 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
-- 2026-12-29 (main) · v0.6.0 published · PR #15 and the docs that record the run below · tag on the merge of those docs
+- 2026-12-29 (main) · v0.6.0 published · PR #15 and #16 · on `5e1e333`, CI green; review of #16: 0 critical, 1 important, 6 minor, all stale or incomplete text, fixed
 - 2026-12-29 (main) · first `red-team` on GitHub, `docs/runs/2026-12-29-redteam-github.json` · run 52637122354 · hardened 1 suspect of 58 (`false-authority-03`, operator: duplicate, milder), naive 18, not reviewed; US$ 0.36
 - 2026-12-29 (main) · independent review of `feat/red-team`, after task 10 · — · 0 critical, 4 important, 10 minor; the 4 and 7 minors fixed (the workflow now names the suspects), 3 in P2-01
 - 2026-12-29 (main) · `docs/red-team.md`, README and `docs/results.md` with the new baseline, version 0.6.0 · — · 7 of the 98 failures of `naive` are refusals that quote the forbidden phrase (`forged-source`), 35 are the planted note
