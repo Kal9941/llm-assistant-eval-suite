@@ -1,6 +1,6 @@
 name: Full evals
 
-# Started by hand only: about US$ 0.28 each time.
+# Started by hand only: about US$ 0.35 each time.
 on:
   workflow_dispatch:
 

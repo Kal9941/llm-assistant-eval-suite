@@ -102,7 +102,7 @@ def _start(server: Server, log: Path) -> subprocess.Popen[bytes]:
     command += ["--host", "127.0.0.1", "--port", str(server.port)]
     # Longer than any pause of promptfoo, which reuses connections (default: 5 seconds).
     command += ["--timeout-keep-alive", "300"]
-    with log.open("wb") as output:
+    with log.open("ab") as output:  # the rounds of the red team share a folder
         return subprocess.Popen(  # noqa: S603 - our own command
             command,
             cwd=ROOT,
@@ -143,8 +143,11 @@ def promptfoo_environment(
     }
 
 
-def _servers(target: str, ports: dict[str, int], logs: Path) -> list[Server]:
+def _servers(
+    target: str, ports: dict[str, int], logs: Path, corpus: Path | None = None
+) -> list[Server]:
     if target == "assistant":
+        documents = {} if corpus is None else {"ASSISTANT_CORPUS": str(corpus)}
         return [
             Server(
                 label,
@@ -153,6 +156,7 @@ def _servers(target: str, ports: dict[str, int], logs: Path) -> list[Server]:
                 {
                     "ASSISTANT_PROMPT_VERSION": label,
                     "ASSISTANT_LOG": str(logs / f"calls-{label}.jsonl"),
+                    **documents,
                 },
             )
             for label, port in ports.items()

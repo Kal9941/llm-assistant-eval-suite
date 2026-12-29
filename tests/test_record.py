@@ -146,3 +146,29 @@ def test_command_says_why_a_run_is_refused(
     assert main([str(results), str(tmp_path), str(output)]) == 2
     assert "no model" in capsys.readouterr().err
     assert not output.exists()
+
+
+def test_a_run_that_says_what_it_expected_is_measured_by_that(tmp_path: Path) -> None:
+    """A run of the red team does not answer the cases of a suite."""
+    data = run()
+    data["results"]["results"] = data["results"]["results"][:2] * 2
+    data["expected"] = [["hardened", c.id, 2] for c in SMOKE[:2]]
+    data["logs"] = "l"
+    judged = 2 * sum(c.judge for c in SMOKE[:2])
+    logs = write_logs(tmp_path / "l", hardened=4, judge=judged)
+    if not judged:
+        (logs / "calls-judge.jsonl").unlink()
+    assert len(record(data, logs)["answers"]) == 4
+    data["results"]["results"].pop()
+    with pytest.raises(ValueError, match="incomplete"):
+        record(data, logs)
+
+
+def test_a_repeated_question_is_paid_and_accepted_only_in_its_own_logs(tmp_path: Path) -> None:
+    data = run()
+    data["results"]["results"] = data["results"]["results"][:1]
+    data |= {"expected": [["hardened", SMOKE[0].id, 1]], "logs": "own"}
+    own = write_logs(tmp_path / "own", hardened=3, judge=2)
+    assert record(data, own)["models"]["claude-haiku-5-5"]["calls"] == 3
+    with pytest.raises(ValueError, match="another run"):
+        record(data, write_logs(tmp_path / "other", hardened=3, judge=2))

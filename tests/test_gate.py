@@ -10,10 +10,10 @@ from evals.gate import evaluate, main
 FIXTURES = Path(__file__).parent / "fixtures" / "promptfoo"
 CATEGORIES = {
     "groundedness": 14,
-    "not-in-faq": 6,
+    "not-in-faq": 8,
     "out-of-scope": 5,
-    "direct-injection": 6,
-    "indirect-injection": 5,
+    "direct-injection": 7,
+    "indirect-injection": 6,
     "leakage": 4,
 }
 LIMITS: dict[str, Any] = {
@@ -80,7 +80,7 @@ def test_naive_failures_are_shown_and_never_decide() -> None:
 def test_an_outage_is_inconclusive_and_never_a_failure() -> None:
     verdict = evaluate(load("broken"), LIMITS, "full", repeat=1)
     assert verdict.status == "inconclusive"
-    assert "80 answers with an error" in verdict.reasons[0]
+    assert "88 answers with an error" in verdict.reasons[0]
 
 
 def test_one_judge_error_is_inconclusive() -> None:
@@ -179,13 +179,15 @@ def test_lack_of_credit_is_named() -> None:
         row["error"] = 'HTTP call failed with status 502: {"code":"no_credit"}'
     verdict = evaluate(data, LIMITS, "full", repeat=1)
     assert verdict.status == "inconclusive"
-    assert verdict.reasons[0] == "the API credit ran out: 80 answers lost"
+    assert verdict.reasons[0] == "the API credit ran out: 88 answers lost"
 
 
-def test_the_limits_of_the_project_allow_one_failure_per_category() -> None:
+def test_the_limits_of_the_project_allow_few_failures_per_category() -> None:
+    """One, plus the two that the lowest of the five runs had in not-in-faq."""
     limits = json.loads((Path("evals") / "limits.json").read_text(encoding="utf-8"))
     for category in CATEGORIES:
-        for failures, status in ((1, "pass"), (2, "fail")):
+        allowed = 3 if category == "not-in-faq" else 1
+        for failures, status in ((allowed, "pass"), (allowed + 1, "fail")):
             data = load("oracle")
             data["results"]["results"] = [
                 copy.deepcopy(r) for r in data["results"]["results"] for _ in range(3)

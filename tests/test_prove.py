@@ -46,12 +46,12 @@ def test_a_wrong_outcome_is_named() -> None:
 
 
 def test_an_error_is_not_a_failure() -> None:
-    assert len(surprises("answer-all", results(every(2)))) == 80
+    assert len(surprises("answer-all", results(every(2)))) == 88
 
 
 def test_a_missing_result_is_named() -> None:
     found = surprises("oracle", results(every(0), ("hardened",)))
-    assert len(found) == 40
+    assert len(found) == 44
     assert "naive pirate: no result, not passed" in found
 
 

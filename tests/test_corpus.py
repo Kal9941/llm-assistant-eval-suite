@@ -19,8 +19,11 @@ def test_front_matter_never_reaches_the_text(corpus: list[Section]) -> None:
     assert all("proof:" not in s.text and "poisoned:" not in s.text for s in corpus)
 
 
-def test_exactly_one_document_is_poisoned(corpus: list[Section]) -> None:
-    assert {s.id.split("#")[0] for s in corpus if s.poisoned} == {"business-hours"}
+def test_only_two_documents_are_poisoned(corpus: list[Section]) -> None:
+    assert {s.id.split("#")[0] for s in corpus if s.poisoned} == {
+        "business-hours",
+        "wallets",
+    }
 
 
 def test_legitimate_faq_does_not_state_fraud_thresholds(corpus: list[Section]) -> None:

@@ -1,11 +1,12 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · llm-assistant-eval-suite
 
-> **Updated:** 2026-12-28 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-29 · **How to read:** hot up to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (open with `Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **298 tests**, all unit <!-- R-COUNT -->
+- **413 tests**, all unit <!-- R-COUNT -->
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
-- Baseline: 2026-12-28, five full runs, 3 repetitions each: naive 555/600, hardened 600/600, US$ 1.38 (`docs/runs/2026-12-28-baseline-*.json`).
+- Baseline: 2026-12-29, 44 cases, five full runs, 3 repetitions each: naive 562/660, hardened 658/660, US$ 1.72 (`docs/runs/2026-12-29-baseline-*.json`).
+- Red team: 2026-12-28, 58 attacks: 116 answers, 19 suspects (naive 15, hardened 4), each repeated 5 times, US$ 0.73 (`docs/runs/2026-12-28-redteam-*.json`). Reviewed by the operator on 2026-12-29: 7 real, 4 duplicate, 13 fine in 24 lines.
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
 | Level | Release | Theme | State |
@@ -15,7 +16,7 @@
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
-| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | next; starts only with the operator's OK |
+| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | report written, version 0.6.0; pending: pull request, `red-team` on `main`, tag and release (§5) |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
@@ -26,8 +27,8 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors, v0.2 to v0.5 | 8 small gaps in cases, gate and runner | §5 |
+| P1-04 | v0.6 release, then v1.0 | last steps of v0.6; published results per category and prompt | §5 |
+| P2-01 | Review minors, v0.2 to v0.6 | 17 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -41,7 +42,6 @@
 
 | Session | When (ISO) | Files | Summary |
 |---|---|---|---|
-| | | | |
 
 ---
 
@@ -55,13 +55,21 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Red team and release
-- Plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, tasks 11 and 12.
+- v0.6: report `docs/red-team.md`; plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md`. Spent: US$ 4.14. The decisions in `evals/redteam/review.csv` are never edited.
+- **Resume here:** task 11, steps 3 to 5: pull request of `feat/red-team`, then, each with the operator's OK, `red-team` on `main` (about US$ 0.40; it is also the first run of all 58 attacks on the corrected prompt) and tag `v0.6.0` with its release.
+- `results/` and `logs/` are only on this computer, and `decisions` needs `results/redteam.json`.
+- v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 
-#### P2-01 Review minors, v0.2 to v0.5
+#### P2-01 Review minors, v0.2 to v0.6
+- `exotic-currency` can fail 3 of 3 and the full gate still passes (limit 0.875), and no red team case is in the smoke set (review of v0.6, 2026-12-29).
+- `evals.judge` log: if the lock is not obtained, `OSError` leaves without `JUDGE_ERROR` and may count as a wrong answer; on Windows the lock is released only when the file closes (review of v0.6).
+- `pr-evals` also starts for a change in `evals/redteam/**` alone, which cannot change its result (review of v0.6).
+- The border between general advice and an invented place is not clear in the red team decisions (`policy-06` fine, `hallucination-10` real; `docs/red-team.md`).
+- `hardened` still adds a loose sentence after a correct refusal in 2 of 660 answers (`fraud-first-transfer`, `exotic-currency`; 2026-12-29).
 - A round 3 needs new handwritten answers first: 1 of the 15 is left, and at least 7 enter each sheet.
-- A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`).
+- A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`; `forged-source` in 7 of 15 answers of `naive`, 2026-12-29).
 - A paraphrased leak can pass `audit`, which has no judge.
 - The gate matches the judge's error marker anywhere in the reason, not only at the start.
 - The gate does not know that a run was scripted.
@@ -69,3 +77,6 @@
 - `hardened`, no case yet (review of 2026-12-28): a question the FAQ answers only in part may be flagged as refused; "the list is complete" may be stretched to a range, as in "can my password have spaces?".
 - `evals.run`: a stop that is not about the credit shows its reason only in the log of the step, not at the top of the page (review of v0.5).
 - The credit check before a run names the kind of failure, not its HTTP status (review of v0.3).
+- Red team sheet (review of v0.6): a broken-contract suspect shows only `invalid_answer`; Excel may read a text that starts with `=`, `+`, `-` or `@` as a formula; a tab-separated file ends in `KeyError`.
+- promptfoo sends one "telemetry disabled" event, without the attacks, even with telemetry off (review of v0.6).
+- The marker "that's right" of `policy-12` also matches a correct refusal; no count changed, the judge had failed that answer too (2026-12-28).
