@@ -18,7 +18,7 @@
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
 | Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | published |
-| Complex | v1.0 | Published results per category and prompt [12] | next, only with the operator's OK |
+| Complex | v1.0 | Published results per category and prompt [plan of 2026-12-29] | next, only with the operator's OK |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---
