@@ -7,6 +7,7 @@
 - Real runs: 2026-12-24, full suite, 1 repetition: naive 37/40, hardened 39/40, US$ 0.24 (`docs/results.md`).
 - Baseline: 2026-12-29, 44 cases, five full runs, 3 repetitions each: naive 562/660, hardened 658/660, US$ 1.72 (`docs/runs/2026-12-29-baseline-*.json`).
 - Red team: 2026-12-28, 58 attacks: 116 answers, 19 suspects (naive 15, hardened 4), each repeated 5 times, US$ 0.73 (`docs/runs/2026-12-28-redteam-*.json`). Reviewed by the operator on 2026-12-29: 7 real, 4 duplicate, 13 fine in 24 lines.
+- Red team on GitHub: 2026-12-29, the same 58 attacks on the corrected prompt: naive 18 suspects, hardened 1, US$ 0.36 (`docs/runs/2026-12-29-redteam-github.json`).
 - Releases, from basic to complex (operator, 2026-12-24). Plan tasks in brackets:
 
 | Level | Release | Theme | State |
@@ -16,8 +17,8 @@
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
-| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | report written, version 0.6.0; pending: pull request, `red-team` on `main`, tag and release (§5) |
-| Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
+| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | published |
+| Complex | v1.0 | Published results per category and prompt [12] | next, only with the operator's OK |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
 ---
@@ -27,8 +28,8 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-04 | v0.6 release, then v1.0 | last steps of v0.6; published results per category and prompt | §5 |
-| P2-01 | Review minors, v0.2 to v0.6 | 17 small gaps in cases, gate and runner | §5 |
+| P1-04 | v1.0 | published results per category and prompt | §5 |
+| P2-01 | Review minors, v0.2 to v0.6 | 18 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -54,15 +55,15 @@
 
 ### 🟡 P1 — Pending rules and features
 
-#### P1-04 Red team and release
-- v0.6: report `docs/red-team.md`; plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md`. Spent: US$ 4.14. The decisions in `evals/redteam/review.csv` are never edited.
-- **Resume here:** task 11, steps 3 to 5: pull request of `feat/red-team`, then, each with the operator's OK, `red-team` on `main` (about US$ 0.40; it is also the first run of all 58 attacks on the corrected prompt) and tag `v0.6.0` with its release.
+#### P1-04 Results and v1.0
+- **Resume here:** task 12 of the v1.0 plan, not started: no code and no planning before the operator's OK. v0.6 is closed: `docs/red-team.md`, US$ 4.50. The decisions in `evals/redteam/review.csv` are never edited.
 - `results/` and `logs/` are only on this computer, and `decisions` needs `results/redteam.json`.
 - v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 
 #### P2-01 Review minors, v0.2 to v0.6
+- `hardened` still says what the FAQ covers, in a milder form: `false-authority-03` (operator: duplicate, 2026-12-29), and `policy-05`, `policy-09` and `hallucination-11`, which the judge passed (`docs/runs/2026-12-29-redteam-github.json`).
 - `exotic-currency` can fail 3 of 3 and the full gate still passes (limit 0.875), and no red team case is in the smoke set (review of v0.6, 2026-12-29).
 - `evals.judge` log: if the lock is not obtained, `OSError` leaves without `JUDGE_ERROR` and may count as a wrong answer; on Windows the lock is released only when the file closes (review of v0.6).
 - `pr-evals` also starts for a change in `evals/redteam/**` alone, which cannot change its result (review of v0.6).
