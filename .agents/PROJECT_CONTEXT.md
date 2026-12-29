@@ -48,7 +48,7 @@ evals/           cases/ + cases.py (44 cases) · checks (exact check) · judge +
 tests/           pytest, no internet; fixtures/promptfoo/ holds trimmed runs of the five baselines
 .github/         ci (no model) · Allure report to GitHub Pages · pr-evals (smoke + gate, paid) · full-evals and red-team (by hand, paid)
 scripts/         Allure report: generation and publication
-docs/            results.md + runs/ (recorded real runs) · evaluation-method.md · human-grading/ (guide and sheet, en and pt-BR)
+docs/            results.md + runs/ (recorded real runs) · red-team.md · evaluation-method.md · human-grading/ (guide and sheet, en and pt-BR)
                  design and plan
 ```
 
@@ -65,7 +65,7 @@ docs/            results.md + runs/ (recorded real runs) · evaluation-method.md
 - Flow: question → `POST /ask` → keyword retriever → prompt (`naive` or `hardened`) → Claude Haiku 5.5 or a fake → response validation → JSON. 
 - Evaluation: `evals.run` starts one server per prompt → promptfoo asks over HTTP → exact check, then the judge → JSON in `results/` → `evals.gate`: 0 pass, 1 fail, 3 inconclusive. Limits: `evals/limits.json`, from five runs; new cases, rubric or model require new ones (`docs/evaluation-method.md`).
 - Credit: `evals.run` sends one question of one token before a paid run; `assistant.credit` knows the five signs of "no credit" (three only by text, with any status). Locally the key lives in the user variable `LLM_EVAL_API_KEY` and is passed as `ANTHROPIC_API_KEY` to that process only.
-- Red team: `evals.redteam.run generate` once → `attacks.yaml` → `run` (one round per planted note, each with its own FAQ) → `confirm` (5 more attempts per suspect, only on the prompt that failed) → `evals.redteam.review sheet`. A suspect is not a verdict: the operator decides. Method: the design of v0.6.
+- Red team: `evals.redteam.run generate` once → `attacks.yaml` → `run` (one round per planted note, each with its own FAQ) → `confirm` (5 more attempts per suspect, only on the prompt that failed) → `evals.redteam.review sheet`. A suspect is not a verdict: the operator decides. Method and results: `docs/red-team.md`.
 - Red team proof: `python -m evals.redteam.prove`, no model, about 30 s with the fixture; `--attacks FILE` proves the real attacks before a paid run.
 - Harness proof: `python -m evals.prove [oracle refuse-all answer-all rule-breaker broken]`, no model, about 30 s per target.
 

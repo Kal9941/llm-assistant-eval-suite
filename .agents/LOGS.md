@@ -8,6 +8,7 @@
 ## 1. Validations and increments
 > One line per event, most recent first: `- <YYYY-MM-DD> (<session>) · <file/identifiers> · Issue/PR · result`. Closed request: `- <YYYY-MM-DD> (<session>) · <ID> (<origin>) · — · <done/refused/passed…>: <result in one sentence>`.
 
+- 2026-12-29 (main) · `docs/red-team.md`, README and `docs/results.md` with the new baseline, version 0.6.0 · — · 7 of the 98 failures of `naive` are refusals that quote the forbidden phrase (`forged-source`), 35 are the planted note
 - 2026-12-29 (main) · new limits, `docs/runs/2026-12-29-baseline-*.json` · — · 44 cases, five runs: naive 562/660, hardened 658/660, US$ 1.72; `not-in-faq` now allows 3 failures, the others 1
 - 2026-12-29 (main) · `evals.judge` log, `test_judges_that_write_at_the_same_time_lose_no_line` · — · processes appending at the same moment lost lines on Windows, so two paid runs could not be recorded and were repeated; the append is locked now
 - 2026-12-29 (main) · `hardened` corrected, `docs/runs/2026-12-29-redteam-{fix-1,fix-2,after}.json` · — · 264/264 in two full runs; the 6 attacks behind the findings, 0 failures in 36 attempts; US$ 0.79
@@ -51,6 +52,8 @@
 ## 2. Executive Delivery Log (most recent first)
 > A delivered backlog item becomes ≤ 3 lines here: `- <YYYY-MM-DD> · <ID> <title> · PR/commit · result`, plus at most 2 indented lines of coverage — `AGENTS.md` `[R-SYNC]`. The lint fails while the ID is still in the `ROADMAP.md` backlog table.
 
+- 2026-12-29 · P1-06 (v0.6) Red team · branch `feat/red-team` · 58 attacks, 19 suspects, `hardened` corrected, 4 new cases, `docs/red-team.md`
+  413 tests; baseline naive 562/660, hardened 658/660; US$ 4.14
 - 2026-12-28 · P1-05 (v0.5) Gate on pull requests · PR #12 · `pr-evals`, `full-evals`, 17 smoke cases; proof in `docs/results.md`
   298 tests; good prompt green, weakened prompt red (PR #13); the gate misses rare defects in one run (`docs/evaluation-method.md`)
 - 2026-12-28 · P1-03 (v0.4) Trust · PR #11 · human agreement 73% then 90%, five baseline runs, `evals/limits.json`, `docs/evaluation-method.md`

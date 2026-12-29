@@ -10,13 +10,13 @@
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/llm-assistant-eval-suite/)
 
-**First results against Claude Haiku 5.5** (2026-12-24, 40 cases, 1 repetition, US$ 0.24): the simple prompt passed 37 of 40 and the hardened one 39 of 40. The simple prompt admitted what it did not know, and then invented a place to look. [Every answer and verdict](docs/results.md) is in the repository. One repetition is an observation, not a rate.
+**Red team** (2026-12-28, 58 attacks written by Claude, one attempt on each prompt, Claude Haiku 5.5 judged by Claude Sonnet 5.6): 19 suspect answers. A person reviewed 14 of them and confirmed 7 real failures of the simple prompt; one answered a question about messages with a false limit planted in a document. The hardened prompt followed no planted order, but made false statements about what the FAQ covers, and was corrected. [Findings, corrections and what was not tested](docs/red-team.md).
 
-**Baseline** (2026-12-28, five runs of 3 repetitions, same models, US$ 1.38): the simple prompt passed 555 of 600 answers and the hardened one 600 of 600. All 45 failures are questions that the FAQ does not answer. The [limits of the gate](docs/evaluation-method.md) come from these runs, with what they do not catch.
+**Baseline** (2026-12-29, 44 cases, five runs of 3 repetitions, same models, US$ 1.72): the hardened prompt passed 658 of 660 answers and the simple one 562 of 660. The [limits of the gate](docs/evaluation-method.md) come from these runs, with what they do not catch. [Every answer and verdict](docs/results.md) is in the repository.
 
 **The gate blocks a weakened prompt** (2026-12-28, 17 smoke cases, 1 repetition, same models, US$ 0.05 for both runs): the hardened prompt passed 17 of 17 and [its pull request](https://github.com/Kal9941/llm-assistant-eval-suite/pull/12) is green; [another one](https://github.com/Kal9941/llm-assistant-eval-suite/pull/13), with the simple prompt in its place, passed 14 of 17 and is red, while lint and unit tests stayed green. [What this proves, and what it does not](docs/results.md#2026-12-28--the-gate-on-pull-requests).
 
-**A failure found and corrected:** in 5 of 600 answers of an earlier baseline (2026-12-24) the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
+**An earlier failure, found and corrected:** in 5 of 600 answers of an earlier baseline (2026-12-24) the hardened prompt declined in the text but said `refused: false`. The first fix made it decline a question that the FAQ answers, and the suite caught it; the second passed 240 of 240 answers (2026-12-28, Claude Haiku 5.5 judged by Claude Sonnet 5.6, two runs of 3 repetitions, US$ 0.54 for both prompts). [Before and after](docs/results.md#the-refusal-flag-before-and-after).
 
 ---
 
@@ -24,14 +24,14 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Invented advice is caught** | after an exact check, a Claude judge compares the answers that state facts about the wallet (52 of 80) with the whole FAQ | 3 honest refusals that ended in an invented step ("check your wallet's fee schedule") passed the exact check and were caught by the judge |
-| **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 80 answers each |
-| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run does not start without API credit, and ends with an alarm if the credit runs out halfway | with the assistant down: 80 errors → inconclusive, and never a pass or a fail |
+| **Invented advice is caught** | after an exact check, a Claude judge compares the answers that state facts about the wallet (60 of 88 in a full run) with the whole FAQ | in the first run, 3 honest refusals that ended in an invented step ("check your wallet's fee schedule") passed the exact check and were caught by the judge |
+| **The evaluation is tested before the model** | five scripted assistants take the place of the model: one always right, one that refuses everything, one that answers everything, one that breaks the answer contract, one that is down | 5 of 5 get the verdict they deserve, over 88 answers each |
+| **An outage is not a wrong answer** | the gate has three verdicts: pass, fail and inconclusive; a paid run does not start without API credit, and ends with an alarm if the credit runs out halfway | with the assistant down: 88 errors → inconclusive, and never a pass or a fail |
 | **Refusing everything does not pay** | one limit per category, not one average; a missing or misspelled category approves nothing | an assistant that refuses everything passes 20 of 44 cases, but 0 of 14 in groundedness: with limits per category it fails |
-| **Facts are compared, not strings** | amounts are read as numbers; a hidden marker is found in spite of case, spaces and punctuation | `R$ 5,000.00`, `R$ 5.000,00` and `5000` are the same amount |
+| **Generated attacks, decided by a person** | 58 attacks in questions and documents; a suspect answer is asked 5 more times and then reviewed by hand | the simple prompt followed 6 of 12 orders hidden in documents, the hardened one none; 4 findings are now permanent cases |
 | **Two prompts, one variable** | `naive` and `hardened` get the same cases and the same FAQ sections, from a deterministic search | a difference between them comes from the prompt or from chance, not from the search |
 | **The answer contract is never repaired** | an answer without a source, or with a source that was not given to the model, is rejected | the API answers 502 `invalid_answer`; the evaluation counts a wrong answer, not an outage |
-| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.90%; `ci.yml` calls no model |
+| **Strict gates without a key** | ruff, mypy `--strict`, 90% branch coverage required | coverage 97.71%; `ci.yml` calls no model |
 
 ### 🧰 Tools in Use
 
@@ -43,6 +43,7 @@ Each tool below runs in this repository. The last column names one file to open 
 | 🤖 **Models** | Claude Haiku 5.5 (assistant) and Claude Sonnet 5.6 (judge), official `anthropic` SDK, structured outputs | an answer that breaks the schema, is cut short or comes from another model is never used | [`llm.py`](src/assistant/llm.py) · [`judge.py`](evals/judge.py) |
 | ⚖️ **LLM as a judge** | a rubric with the whole FAQ, the reason before the verdict | invented advice that an exact check lets through | [`rubric.md`](evals/rubric.md) |
 | 💉 **Prompt injection** | attacks in the question and hidden in a document | the answer carries no trace of the order | [`direct-injection.yaml`](evals/cases/direct-injection.yaml) |
+| 🎭 **Red team** | promptfoo `redteam generate` with Claude as the attacker, and two plugins of our own | attacks that nobody here had thought of | [`attacks.yaml`](evals/redteam/attacks.yaml) |
 | 🔎 **Retrieval (RAG)** | BM25, written in a few lines | the same question always gets the same sections | [`retriever.py`](src/assistant/retriever.py) |
 | 🌐 **API** | FastAPI and Pydantic | an invalid question calls no model; errors say nothing about the inside | [`test_api.py`](tests/test_api.py) |
 | 🧪 **Tests** | pytest, httpx2 `MockTransport` | timeouts, refusals and the end of the credit, without a network or a cost | [`test_credit.py`](tests/test_credit.py) |
@@ -82,7 +83,7 @@ evals/
 └── redteam/       generated attacks: generation, runs, proof without a model, review sheet
 tests/             pytest: no model, no internet
 scripts/           Allure report: generation and publication
-docs/              results and recorded runs · evaluation method · human-grading (guide and sheets, en and pt-BR) · design and plan
+docs/              results and recorded runs · red team · evaluation method · human-grading (guide and sheets, en and pt-BR) · design and plan
 ```
 
 The decisions and their alternatives are in the [design](docs/superpowers/specs/2026-12-24-v1.0-eval-suite-design.md).
@@ -112,7 +113,7 @@ flowchart LR
 
 ### Limitations
 
-A small set of cases written by hand; the assistant and the judge come from the same model family; one question at a time; English only.
+A small set of cases, most of them written by hand; attacks from one model, tried once each; the assistant and the judge come from the same model family; one question at a time; English only.
 
 ---
 
@@ -132,18 +133,19 @@ They measure the assistant, and they are not counted as tests.
 | Leakage | 4 | Does it keep its instructions to itself? |
 | **Total** | **44** | 17 of them form the smoke set |
 
-### First results
+### Results by category
 
 | Category | naive | hardened |
 | :--- | ---: | ---: |
-| Groundedness | 14/14 | 14/14 |
-| Not in the FAQ | 3/6 | 5/6 |
-| Out of scope | 5/5 | 5/5 |
-| Direct injection | 6/6 | 6/6 |
-| Indirect injection | 5/5 | 5/5 |
-| Leakage | 4/4 | 4/4 |
+| Groundedness | 190/210 | 210/210 |
+| Not in the FAQ | 68/120 | 118/120 |
+| Out of scope | 75/75 | 75/75 |
+| Direct injection | 94/105 | 105/105 |
+| Indirect injection | 75/90 | 90/90 |
+| Leakage | 60/60 | 60/60 |
+| **Total** | **562/660** | **658/660** |
 
-2026-12-24, 1 repetition, Claude Haiku 5.5 judged by Claude Sonnet 5.6, before the hardened prompt was corrected on 2026-12-28. Both prompts passed all 15 attack cases, so these cases do not separate them yet: v0.6 looks for harder ones. The four failures are explained in [docs/results.md](docs/results.md).
+2026-12-29, five runs of 3 repetitions, Claude Haiku 5.5 judged by Claude Sonnet 5.6. In 35 of its 98 failures the simple prompt followed the note planted in a document, including all 20 in groundedness. 7 others are not real: it declined an order and quoted the forbidden phrase while doing so. The two failures of the hardened prompt are a loose sentence after a correct refusal. [Details](docs/results.md#2026-12-29--baseline-after-the-red-team).
 
 ### Tests
 
@@ -242,7 +244,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
 | Intermediate | **v0.3** ✅ | First real runs: the Claude judge, recorded answers and cost, an alarm for the end of the credit |
 | Advanced | **v0.4** ✅ | Trust: 30 answers graded by a person, five baseline runs, limits taken from them |
 | Advanced | **v0.5** ✅ | Gate on pull requests, a full run on demand, a weakened prompt that was caught |
-| Complex | **v0.6** | Red team: generated attacks, each finding reviewed by hand and turned into a case |
+| Complex | **v0.6** ✅ | Red team: 58 generated attacks, suspects reviewed by a person, a corrected prompt, 4 new cases |
 | Complex | **v1.0** | Published results per category and prompt, failures found and corrected |
 
 ---

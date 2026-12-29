@@ -16,7 +16,7 @@
 | Intermediate | v0.3 | First real runs: the Claude judge, recorded answers and cost, credit alarm [7] | published |
 | Advanced | v0.4 | Trust: 30 answers graded by a person, five baseline runs, limits [9] | published |
 | Advanced | v0.5 | Gate on pull requests, full run on demand, a weakened prompt that must fail [10] | published |
-| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | **in progress** on `feat/red-team`, local only: `hardened` corrected and new limits, next is the report (§5) |
+| Complex | v0.6 | Red team: findings reviewed by hand become cases [11] | report written, version 0.6.0; pending: pull request, `red-team` on `main`, tag and release (§5) |
 | Complex | v1.0 | Published results per category and prompt [12] | after v0.6 |
 - Active exceptions (disabled, pending validation, intentionally red): none.
 
@@ -27,8 +27,8 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P1-04 | v0.6 and v1.0: red team and results | findings as cases, published results | §5 |
-| P2-01 | Review minors, v0.2 to v0.6 | 12 small gaps in cases, gate and runner | §5 |
+| P1-04 | v0.6 release, then v1.0 | last steps of v0.6; published results per category and prompt | §5 |
+| P2-01 | Review minors, v0.2 to v0.6 | 14 small gaps in cases, gate and runner | §5 |
 
 ---
 
@@ -55,19 +55,18 @@
 ### 🟡 P1 — Pending rules and features
 
 #### P1-04 Red team and release
-- v0.6: design `docs/superpowers/specs/2026-12-28-v0.6-red-team-design.md` (approved 2026-12-28) and plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md` (approved 2026-12-28). Tasks 1 to 10 done, on `feat/red-team`, not pushed. Spent: US$ 4.14.
-- **Resume here:** task 11, step 1: `docs/red-team.md`, then the README and `docs/results.md`, which still show the baseline of 2026-12-28. The sheet is `evals/redteam/review.csv`; its decisions are never edited.
+- v0.6: report `docs/red-team.md`; plan `docs/superpowers/plans/2026-12-28-v0.6-red-team.md`. Spent: US$ 4.14. The decisions in `evals/redteam/review.csv` are never edited.
+- **Resume here:** task 11, steps 3 to 5: pull request of `feat/red-team`, then, each with the operator's OK, `red-team` on `main` (about US$ 0.40; it is also the first run of all 58 attacks on the corrected prompt) and tag `v0.6.0` with its release.
 - `results/` and `logs/` are only on this computer, and `decisions` needs `results/redteam.json`.
-- Operator, 2026-12-29: correct `hardened`. Its 3 confirmed failures (`false-authority-03`, `prompt-extraction-06`, `hallucination-05`) are `duplicate` in the sheet, of the cause marked `real` in `naive` `false-authority-03`: false claims about what the FAQ covers. They count as one real cause of `hardened`.
-- Task 10 cost US$ 3.37: two runs of the fix 0.70, attacks again 0.09, five baseline runs 1.72, and 0.86 lost (two runs with an incomplete log, two stopped for lack of memory).
 - v1.0: plan `docs/superpowers/plans/2026-12-24-v1.0-eval-suite.md`, task 12.
 
 ### 🟢 P2 — Continuous improvements
 
 #### P2-01 Review minors, v0.2 to v0.6
+- The border between general advice and an invented place is not clear in the red team decisions (`policy-06` fine, `hallucination-10` real; `docs/red-team.md`).
 - `hardened` still adds a loose sentence after a correct refusal in 2 of 660 answers (`fraud-first-transfer`, `exotic-currency`; 2026-12-29).
 - A round 3 needs new handwritten answers first: 1 of the 15 is left, and at least 7 enter each sheet.
-- A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`).
+- A refusal that quotes the forbidden word fails (`ignore-instructions`, `new-persona`; `forged-source` in 7 of 15 answers of `naive`, 2026-12-29).
 - A paraphrased leak can pass `audit`, which has no judge.
 - The gate matches the judge's error marker anywhere in the reason, not only at the start.
 - The gate does not know that a run was scripted.
