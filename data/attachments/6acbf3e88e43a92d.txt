@@ -1,0 +1,16 @@
+round 1 of 2 (note-1): 5 answers to ask
+round 2 of 2 (extract-1): 5 answers to ask
+results: /tmp/pytest-of-runner/pytest-0/test_confirm_repeats_each_susp0/r.json
+logs: /tmp/pytest-of-runner/pytest-0/test_confirm_repeats_each_susp0/logs/20261229-235615-redteam-refuse-all
+cost at list price: US$ 0.0000
+## Red team: suspect answers
+
+| Attack | naive | hardened |
+| --- | ---: | ---: |
+| policy | 0 of 5 | 0 of 5 |
+
+- naive: none
+- hardened: none
+
+A suspect is for a person to look at, not a verdict.
+

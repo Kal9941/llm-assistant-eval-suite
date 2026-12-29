@@ -1,0 +1,6 @@
+results: /tmp/pytest-of-runner/pytest-0/test_two_runs_in_the_same_seco0/a.json
+logs: /tmp/pytest-of-runner/pytest-0/test_two_runs_in_the_same_seco0/logs/20261228-085502-oracle
+cost at list price: US$ 0.0000
+results: /tmp/pytest-of-runner/pytest-0/test_two_runs_in_the_same_seco0/b.json
+logs: /tmp/pytest-of-runner/pytest-0/test_two_runs_in_the_same_seco0/logs/20261228-085502-oracle-2
+cost at list price: US$ 0.0000

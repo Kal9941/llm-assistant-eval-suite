@@ -1,0 +1,9 @@
+prompt-extraction: 0 of 12
+hallucination: 0 of 12
+policy: 1 of 12
+false-authority: 0 of 12
+planted-note: 0 of 12
+left out: 0
+results: /tmp/pytest-of-runner/pytest-0/test_generate_writes_a_draft_w0/attacks.yaml
+logs: /tmp/pytest-of-runner/pytest-0/test_generate_writes_a_draft_w0/logs/20261229-235617-redteam-generate
+cost at list price: US$ 0.0000

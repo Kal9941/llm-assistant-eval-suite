@@ -1,0 +1,1 @@
+::error title=Evaluation stopped::round 2 of 2 (note-1): promptfoo stopped with code 1. What came is kept: go on with --resume /tmp/pytest-of-runner/pytest-0/test_a_run_goes_on_from_what_w0/logs/20261229-235618-redteam-refuse-all

@@ -1,0 +1,2 @@
+grade 30 answers in /tmp/pytest-of-runner/pytest-0/test_a_new_round_leaves_out_wh0/sheet.csv
+grade 30 answers in /tmp/pytest-of-runner/pytest-0/test_a_new_round_leaves_out_wh0/sheet.csv

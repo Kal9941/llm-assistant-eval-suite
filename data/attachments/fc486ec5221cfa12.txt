@@ -1,0 +1,1 @@
+error: promptfoo stopped with code 1
